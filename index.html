@@ -1,0 +1,1902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A concept for reviewing a sales call before it reaches Salesforce. By Nishant Dash. Not an Airspeed product; all data is made up.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f10" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Call review concept">
+<meta property="og:description" content="A concept for reviewing a sales call before it reaches Salesforce. By Nishant Dash. Not an Airspeed product; all data is made up.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Call review concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Call review concept, v7.
+   Colour: near-white warm paper, one warm accent (burnt orange by default, a dark shade from the logo gradient) for actions, selection and evidence. Logo gradient washed almost to white, used only as backgrounds.
+   Motion (after Vercel's Web Interface Guidelines and Emil Kowalski's animation standards): transform and opacity only, ease-out for entering,
+   UI motion under 300ms (sheets, modals and the two illustrated loading states are the exceptions), press = scale(.97), nothing starts from scale(0),
+   no hover motion, reduced-motion keeps fades and drops movement. */
+:root{
+  --bg:#f7f6f3; --surface:#ffffff; --surface-2:#f3f2ee; --surface-3:#eae8e3;
+  --line:rgba(20,30,35,.10); --line-strong:rgba(20,30,35,.18); --fg:#121619; --muted:#5d6367; --faint:#959a9d;
+  --ink:#0d2a33; --ink-fg:#ffffff;
+  --accent:#b4441c; --accent-soft:#fcefe8; --accent-line:#f1c3ad; --accent-fg:#ffffff; --accent-solid:#b4441c;
+  --warn:#8a6700; --warn-soft:#f8f1dc; --warn-line:#e6d29a;
+  --good:#1d774b; --good-soft:#e5f2ea; --good-line:#a9d7bb;
+  --bad:#bd3429; --bad-soft:#fbeae7; --bad-line:#efbab3;
+  --ev-soft:rgba(180,68,28,.10); --ev-ring:rgba(180,68,28,.16);
+  --g1:#b9801a; --g2:#c0562a; --g3:#a8436a;
+  --wash-1:#fcf5e6; --wash-2:#fdefe4; --wash-3:#fde9e2;
+  --sf:#00a1e0; --pri:var(--accent-solid); --pri-fg:var(--accent-fg);
+  --grain-op:.045; --grain-blend:multiply;
+  --scrim:rgba(18,22,25,.30); --tour-scrim:rgba(18,22,25,.45); --veil:rgba(247,246,243,.62);
+  --shadow-sm:0 1px 1px rgba(18,22,25,.04),0 1px 3px rgba(18,22,25,.05);
+  --shadow:0 1px 2px rgba(18,22,25,.05),0 6px 16px -6px rgba(18,22,25,.10);
+  --shadow-lg:0 2px 4px rgba(18,22,25,.05),0 22px 50px -14px rgba(18,22,25,.24);
+  --serif:"Newsreader","Iowan Old Style",Georgia,serif;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1); --drawer:cubic-bezier(.32,.72,0,1);
+  --r1:4px; --r2:6px; --r3:8px; --r4:12px;
+  --dock-space:72px; --dock-bg:rgba(13,26,31,.94); --dock-line:rgba(255,255,255,.08);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d0f10; --surface:#151719; --surface-2:#1a1d1f; --surface-3:#222528;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.15); --fg:#eef0ef; --muted:#a2a7aa; --faint:#6d7276;
+  --ink:#eef0ef; --ink-fg:#0d0f10;
+  --accent:#f39a6a; --accent-soft:rgba(243,154,106,.12); --accent-line:rgba(243,154,106,.38); --accent-fg:#ffffff; --accent-solid:#bb4a1d;
+  --warn:#e2c25a; --warn-soft:rgba(226,194,90,.10); --warn-line:rgba(226,194,90,.32);
+  --good:#62d396; --good-soft:rgba(98,211,150,.11); --good-line:rgba(98,211,150,.34);
+  --bad:#ff7d70; --bad-soft:rgba(255,125,112,.11); --bad-line:rgba(255,125,112,.36);
+  --ev-soft:rgba(243,154,106,.14); --ev-ring:rgba(243,154,106,.20);
+  --g1:#efc36c; --g2:#f39a6a; --g3:#ee90b0;
+  --wash-1:rgba(247,216,152,.06); --wash-2:rgba(249,192,139,.05); --wash-3:rgba(250,156,120,.05);
+  --grain-op:.06; --grain-blend:screen;
+  --scrim:rgba(0,0,0,.55); --tour-scrim:rgba(0,0,0,.6); --veil:rgba(13,15,16,.66);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px -8px rgba(0,0,0,.6); --shadow-lg:0 2px 4px rgba(0,0,0,.4),0 26px 60px -14px rgba(0,0,0,.75);
+  --dock-bg:rgba(34,37,40,.94); --dock-line:rgba(255,255,255,.12);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d0f10; --surface:#151719; --surface-2:#1a1d1f; --surface-3:#222528;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.15); --fg:#eef0ef; --muted:#a2a7aa; --faint:#6d7276;
+  --ink:#eef0ef; --ink-fg:#0d0f10;
+  --accent:#f39a6a; --accent-soft:rgba(243,154,106,.12); --accent-line:rgba(243,154,106,.38); --accent-fg:#ffffff; --accent-solid:#bb4a1d;
+  --warn:#e2c25a; --warn-soft:rgba(226,194,90,.10); --warn-line:rgba(226,194,90,.32);
+  --good:#62d396; --good-soft:rgba(98,211,150,.11); --good-line:rgba(98,211,150,.34);
+  --bad:#ff7d70; --bad-soft:rgba(255,125,112,.11); --bad-line:rgba(255,125,112,.36);
+  --ev-soft:rgba(243,154,106,.14); --ev-ring:rgba(243,154,106,.20);
+  --g1:#efc36c; --g2:#f39a6a; --g3:#ee90b0;
+  --wash-1:rgba(247,216,152,.06); --wash-2:rgba(249,192,139,.05); --wash-3:rgba(250,156,120,.05);
+  --grain-op:.06; --grain-blend:screen;
+  --scrim:rgba(0,0,0,.55); --tour-scrim:rgba(0,0,0,.6); --veil:rgba(13,15,16,.66);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px -8px rgba(0,0,0,.6); --shadow-lg:0 2px 4px rgba(0,0,0,.4),0 26px 60px -14px rgba(0,0,0,.75);
+  --dock-bg:rgba(34,37,40,.94); --dock-line:rgba(255,255,255,.12);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{color-scheme:light}
+
+/* accent options, switchable under All states (burnt orange is the default above) */
+:root[data-accent="copper"]{--accent:#9c4a22; --accent-soft:#f9efe9; --accent-line:#e6c4b2; --accent-fg:#ffffff; --accent-solid:#9c4a22; --ev-soft:rgba(156,74,34,.10); --ev-ring:rgba(156,74,34,.16);}
+@media (prefers-color-scheme: dark){:root[data-accent="copper"]:not([data-theme="light"]){--accent:#e8a07a; --accent-soft:rgba(232,160,122,.12); --accent-line:rgba(232,160,122,.38); --accent-fg:#ffffff; --accent-solid:#a8532a; --ev-soft:rgba(232,160,122,.14); --ev-ring:rgba(232,160,122,.20);}}
+:root[data-theme="dark"][data-accent="copper"]{--accent:#e8a07a; --accent-soft:rgba(232,160,122,.12); --accent-line:rgba(232,160,122,.38); --accent-fg:#ffffff; --accent-solid:#a8532a; --ev-soft:rgba(232,160,122,.14); --ev-ring:rgba(232,160,122,.20);}
+:root[data-accent="amber"]{--accent:#a35c00; --accent-soft:#fbf2e2; --accent-line:#ecd3a5; --accent-fg:#ffffff; --accent-solid:#a35c00; --ev-soft:rgba(163,92,0,.10); --ev-ring:rgba(163,92,0,.16); --warn:#a9401f; --warn-soft:#fbede7; --warn-line:#f0c2b2;}
+@media (prefers-color-scheme: dark){:root[data-accent="amber"]:not([data-theme="light"]){--accent:#f2b54f; --accent-soft:rgba(242,181,79,.12); --accent-line:rgba(242,181,79,.38); --accent-fg:#0d0f10; --accent-solid:#e9a23a; --ev-soft:rgba(242,181,79,.14); --ev-ring:rgba(242,181,79,.20); --warn:#f39a6a; --warn-soft:rgba(243,154,106,.11); --warn-line:rgba(243,154,106,.34);}}
+:root[data-theme="dark"][data-accent="amber"]{--accent:#f2b54f; --accent-soft:rgba(242,181,79,.12); --accent-line:rgba(242,181,79,.38); --accent-fg:#0d0f10; --accent-solid:#e9a23a; --ev-soft:rgba(242,181,79,.14); --ev-ring:rgba(242,181,79,.20); --warn:#f39a6a; --warn-soft:rgba(243,154,106,.11); --warn-line:rgba(243,154,106,.34);}
+:root[data-accent="rose"]{--accent:#a3365a; --accent-soft:#fbedf2; --accent-line:#efbfd0; --accent-fg:#ffffff; --accent-solid:#a3365a; --ev-soft:rgba(163,54,90,.10); --ev-ring:rgba(163,54,90,.16);}
+@media (prefers-color-scheme: dark){:root[data-accent="rose"]:not([data-theme="light"]){--accent:#f28fab; --accent-soft:rgba(242,143,171,.12); --accent-line:rgba(242,143,171,.38); --accent-fg:#ffffff; --accent-solid:#b23d63; --ev-soft:rgba(242,143,171,.14); --ev-ring:rgba(242,143,171,.20);}}
+:root[data-theme="dark"][data-accent="rose"]{--accent:#f28fab; --accent-soft:rgba(242,143,171,.12); --accent-line:rgba(242,143,171,.38); --accent-fg:#ffffff; --accent-solid:#b23d63; --ev-soft:rgba(242,143,171,.14); --ev-ring:rgba(242,143,171,.20);}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:radial-gradient(900px 380px at 12% -6%,var(--wash-1),transparent 70%),radial-gradient(800px 360px at 92% -4%,var(--wash-3),transparent 70%),var(--bg);background-attachment:fixed;color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;font-style:normal}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:var(--grain-op);mix-blend-mode:var(--grain-blend);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+em,i,q,cite{font-style:normal}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input{font:inherit;color:inherit}
+::selection{background:var(--ev-soft)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r2)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.shell{position:relative;z-index:1;padding-left:max(clamp(20px,4vw,48px),env(safe-area-inset-left,0px));padding-right:max(clamp(20px,4vw,48px),env(safe-area-inset-right,0px));padding-block:0 170px;max-width:1200px;margin:0 auto}
+
+/* motion: applied only to elements that just appeared (ani() in the script) */
+.enter{animation:enter .28s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+.slide{animation:slide .3s var(--ease) both}
+@keyframes slide{from{opacity:0;transform:translateX(14px)}}
+.fade{animation:fade .2s var(--ease) both}
+@keyframes fade{from{opacity:0}}
+.pop{animation:pop .22s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+.stagger>*{animation:enter .28s var(--ease) both}
+/* micro-interactions: each one confirms something you just did */
+.pop .ck path,.tk .ck path,.cpy.ok .ck path{stroke-dasharray:11;animation:ckdraw .3s .06s var(--ease) both}
+@keyframes ckdraw{from{stroke-dashoffset:11}}
+.tk{animation:pop .22s var(--ease) both}
+.num{display:inline-block;font-variant-numeric:tabular-nums}
+.num.up{animation:numup .26s var(--ease) both}
+.num.down{animation:numdown .26s var(--ease) both}
+@keyframes numup{from{opacity:0;transform:translateY(60%)}}
+@keyframes numdown{from{opacity:0;transform:translateY(-60%)}}
+.just{animation:settle .3s var(--ease)}
+@keyframes settle{from{transform:scale(.985)}}
+.evin{animation:evin .3s var(--ease) both}
+@keyframes evin{from{opacity:0;transform:translateX(-10px)}}
+.stagger>*:nth-child(2){animation-delay:40ms}.stagger>*:nth-child(3){animation-delay:80ms}.stagger>*:nth-child(4){animation-delay:120ms}.stagger>*:nth-child(5){animation-delay:160ms}.stagger>*:nth-child(6){animation-delay:200ms}.stagger>*:nth-child(7){animation-delay:240ms}.stagger>*:nth-child(8){animation-delay:280ms}.stagger>*:nth-child(9){animation-delay:320ms}
+
+/* app bar */
+.appbar{display:flex;align-items:center;gap:12px;min-height:64px;padding-block:14px;margin-bottom:18px}
+.mark{width:28px;height:28px;border-radius:var(--r2);display:block;flex:none;box-shadow:0 0 0 1px var(--line)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-strong);flex:none}
+.sp{flex:1}
+.vdiv{width:1px;height:22px;background:var(--line-strong);flex:none;margin:0 2px}
+
+/* atoms */
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r1);padding:1px 7px;font-size:12px;font-weight:500;white-space:nowrap;line-height:19px}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.neutral{background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.chip.accent{background:var(--accent-soft);color:var(--accent)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:10px}
+.eq i{width:2px;background:currentColor;border-radius:1px;animation:eq 1s var(--ease-io) infinite alternate;height:100%;transform-origin:bottom}
+.eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}
+@keyframes eq{from{transform:scaleY(.3)}}
+.src{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:var(--r1);padding:0 6px 0 5px;line-height:20px;white-space:nowrap;vertical-align:1px;transition:transform .16s var(--ease)}
+.src:active{transform:scale(.97)}
+.src svg{width:9px;height:9px}
+.src.doc{color:var(--fg);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r2);padding:7px 14px;font-weight:500;border:1px solid var(--line-strong);background:var(--surface);white-space:nowrap;box-shadow:var(--shadow-sm);transition:transform .16s var(--ease),background-color .2s ease,opacity .2s ease}
+.btn:active:not([disabled]){transform:scale(.97)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-fg);box-shadow:0 1px 2px rgba(18,22,25,.16),inset 0 1px 0 rgba(255,255,255,.16)}
+.btn.lg{padding:10px 18px;font-size:15px;border-radius:var(--r3)}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:var(--r2)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted);box-shadow:none}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+@media (hover:hover) and (pointer:fine){.btn:not(.pri):not([disabled]):hover{background:var(--surface-2)}.btn.pri:hover{opacity:.92}}
+.link{color:var(--accent);font-weight:500}
+.tick{width:18px;height:18px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;flex:none}
+.tick svg{width:10px;height:10px}
+.tick.off{background:var(--surface-2);color:var(--faint);box-shadow:inset 0 0 0 1px var(--line)}
+.spin{width:13px;height:13px;border-radius:50%;border:1.75px solid currentColor;border-right-color:transparent;animation:sp .6s linear infinite;display:inline-block;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:500}
+
+/* inbox */
+.hello{margin:14px 0 30px}
+.hello h1{margin:6px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-variation-settings:"opsz" 72}
+.hello p{margin:10px 0 0;color:var(--muted);font-size:15px;max-width:56ch}
+.feature{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);padding:20px 20px 20px 22px;box-shadow:var(--shadow);overflow:hidden;transition:transform .16s var(--ease)}
+.feature:active{transform:scale(.995)}
+.feature::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--wash-1),var(--wash-2) 45%,transparent 75%);opacity:.9;pointer-events:none}
+.feature>*{position:relative}
+.feature .co{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:var(--r3);display:grid;place-items:center;font-family:var(--serif);font-size:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.feature h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.015em}
+.feature .s{color:var(--muted);font-size:13px}
+.changed{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.changed .eyebrow{margin-right:6px}
+.changed span.c{font-size:12.5px;border-radius:var(--r1);padding:2px 8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.changed b{font-weight:600}
+.feature .go{display:grid;gap:8px;justify-items:end}
+.feature .est{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.feature .go .btn{pointer-events:none}
+.feature .go .btn svg{transition:transform .2s var(--ease)}
+.feature:active .go .btn svg{transform:translateX(3px)}
+.section-label{display:flex;align-items:center;gap:10px;margin:32px 0 10px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);overflow:hidden;box-shadow:var(--shadow-sm)}
+.lrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);width:100%;text-align:left}
+.lrow:first-child{border-top:0}
+.lrow .logo{width:32px;height:32px;font-size:17px;border-radius:var(--r2)}
+.lrow .t{font-weight:600}
+.lrow .s{color:var(--muted);font-size:13px}
+.concept{margin:18px 2px 0;font-size:12.5px;color:var(--faint)}
+
+/* review header (lives in the app bar) */
+.ttl{min-width:0;display:grid}
+.ttl h1{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl .meta{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{width:32px;height:32px;border-radius:var(--r2);border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted);flex:none;box-shadow:var(--shadow-sm);transition:transform .16s var(--ease)}
+.back:active{transform:scale(.95)}
+.hactions{display:flex;gap:8px;align-items:center;flex:none}
+.hbtn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 11px;border-radius:var(--r2);font-size:13px;font-weight:500;border:1px solid var(--line-strong);background:var(--surface);box-shadow:var(--shadow-sm);white-space:nowrap;transition:transform .16s var(--ease),background-color .2s ease,box-shadow .2s ease}
+.hbtn:active{transform:scale(.97)}
+.hbtn svg{width:15px;height:15px;flex:none}
+.hbtn[aria-pressed="true"]{background:var(--surface-2);box-shadow:inset 0 1px 2px rgba(18,22,25,.06)}
+.hbtn.notes-btn{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+
+/* stepper: three segments, the current one raised */
+.stage-top{display:flex;align-items:center;gap:12px}
+.stepper{position:relative;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.step{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 14px 0 8px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.step .n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:10.5px;line-height:1;background:var(--surface-3);color:var(--muted);flex:none}
+.step .n svg{width:10px;height:10px}
+.step.on{color:var(--fg)}
+.stepper .ind{position:absolute;top:3px;left:0;height:32px;width:0;border-radius:7px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(18,22,25,.08);opacity:0;pointer-events:none;transition:transform .34s var(--ease),width .34s var(--ease),opacity .2s ease}
+.step.on .n{background:var(--pri);color:var(--pri-fg)}
+.step.done .n{background:var(--good-soft);color:var(--good)}
+.step[disabled]{cursor:default}
+.step[disabled]:not(.done){opacity:.6}
+
+/* floating product action bar */
+.actionbar,.sendbar{position:sticky;bottom:calc(var(--dock-space) + env(safe-area-inset-bottom,0px));z-index:5;margin-top:6px;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);border-radius:var(--r4);padding:9px 9px 9px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-lg)}
+.actionbar .mid,.sendbar .sum{flex:1;font-size:13px;color:var(--muted);min-width:0}
+.sendbar .sum b{color:var(--fg)}
+.sendbar{flex-wrap:wrap}
+
+/* two-pane: evidence column + stage */
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:40px;align-items:start}
+.grid.solo{grid-template-columns:minmax(0,1fr)}
+.stage{min-width:0;max-width:720px;width:100%;display:grid;gap:16px;align-content:start}
+.grid.solo .stage{justify-self:center;max-width:760px}
+.stage>*{min-width:0}
+.stage-head{margin-top:8px}
+.stage-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.1;letter-spacing:-.015em;text-wrap:balance;font-variation-settings:"opsz" 60}
+.stage-head p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+
+/* evidence panel */
+.evidence{position:sticky;top:max(16px,env(safe-area-inset-top,0px));background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);display:flex;flex-direction:column;height:calc(100vh - 160px - var(--dock-space));min-height:360px;min-width:0;overflow:hidden;box-shadow:var(--shadow)}
+.evidence::after{content:"";position:absolute;left:0;right:14px;bottom:0;height:28px;background:linear-gradient(color-mix(in srgb,var(--surface) 0%,transparent),var(--surface));pointer-events:none}
+.player{padding:18px 14px 12px;display:flex;align-items:center;gap:12px}
+.play{width:32px;height:32px;border-radius:50%;background:var(--pri);color:var(--pri-fg);display:grid;place-items:center;flex:none;transition:transform .16s var(--ease),box-shadow .25s ease}
+.play.on{box-shadow:0 0 0 4px var(--ev-ring)}
+.play.swap svg{animation:iconin .2s var(--ease)}
+@keyframes iconin{from{opacity:0;transform:scale(.6)}}
+.play:active{transform:scale(.92)}
+.play svg{width:11px;height:11px}
+/* waveform: two identical layers of bars, the played one clipped at the playhead */
+.wave{--p:0;position:relative;flex:1;height:34px;min-width:0;cursor:pointer;touch-action:manipulation;border-radius:var(--r1)}
+.wave:focus-visible{outline-offset:5px}
+.wv-l{position:absolute;inset:0;display:flex;align-items:center;gap:2px;pointer-events:none}
+.wv-l i{flex:1 1 0;min-width:1px;height:calc(var(--h) * 100%);border-radius:2px;background:color-mix(in srgb,var(--fg) 17%,transparent);transform-origin:center}
+.wv-l.done{clip-path:inset(-8px calc(100% - var(--p) * 100%) -8px 0);transition:clip-path .25s linear}
+.wv-l.done i{background:var(--g2);background:color-mix(in oklab,color-mix(in oklab,var(--g1),var(--g2) calc(min(var(--t),.5) * 200%)),var(--g3) calc(max(var(--t) - .5,0) * 200%))}
+.wv-l i.mk{background:color-mix(in srgb,var(--accent) 60%,transparent)}
+.wv-l.done i.mk{background:var(--accent)}
+.wave.grow i{animation:wvgrow .42s var(--ease) both;animation-delay:calc(var(--i) * 4ms)}
+@keyframes wvgrow{from{opacity:.25;transform:scaleY(.2)}}
+.wave.ping i.mk{animation:ping .5s var(--ease)}
+@keyframes ping{from{transform:scaleY(.4)}}
+.wave.playing i.hit{animation:live .34s ease-in-out infinite alternate}
+.wave.playing i.hit2{animation:live2 .3s ease-in-out -.15s infinite alternate}
+@keyframes live{from{transform:scaleY(.6)}to{transform:scaleY(1.28)}}
+@keyframes live2{from{transform:scaleY(.86)}to{transform:scaleY(1.1)}}
+.wv-head{position:absolute;inset:-4px 0;pointer-events:none;transform:translateX(calc(var(--p) * 100%));transition:transform .25s linear,opacity .2s ease}
+.wv-head i{position:absolute;left:-1px;top:0;bottom:0;width:2px;border-radius:1px;background:var(--accent)}
+.wave.idle .wv-head{opacity:0}
+.wave.seek .wv-l.done{transition:clip-path .38s var(--ease)}
+.wave.seek .wv-head{transition:transform .38s var(--ease),opacity .2s ease}
+.wv-ev{position:absolute;top:-5px;bottom:-5px;border-radius:var(--r1);background:var(--ev-soft);box-shadow:0 0 0 1.5px var(--accent);pointer-events:none}
+.wv-ev.draw{animation:evband .45s var(--ease) both}
+@keyframes evband{from{opacity:0;transform:scaleY(.6)}}
+.ptime{font-size:12px;color:var(--muted);min-width:5ch;text-align:right}
+.now-eq{display:none;color:var(--accent)}
+.evidence.playing .turn.now .now-eq{display:inline-flex}
+.evidence.playing .turn.now{background:var(--surface-2)}
+.evidence.playing .turn.now .ts{color:var(--fg)}
+.turn.land{animation:land 1s var(--ease)}
+@keyframes land{from{background-color:var(--ev-soft)}}
+.evfocus{display:flex;align-items:center;gap:8px;margin:0 10px 8px;padding:7px 11px;border-radius:var(--r2);background:var(--ev-soft);font-size:13px;min-height:36px}
+.evfocus .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evfocus.idle{background:var(--surface-2);color:var(--muted)}
+.evfocus .spark{width:13px;height:13px;flex:none;color:var(--accent)}
+.etabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--line)}
+.etabs button{padding:8px 0;font-size:13px;color:var(--muted);border-bottom:1.5px solid transparent;margin-bottom:-1px}
+.etabs button.on{color:var(--fg);border-color:var(--fg);font-weight:500}
+.escroll{overflow:auto;padding:8px 6px 28px 10px;min-height:0;flex:1;scroll-behavior:smooth}
+/* thin scrollbars without arrow buttons */
+.escroll::-webkit-scrollbar,.notes::-webkit-scrollbar,.drawer::-webkit-scrollbar,.pmenu::-webkit-scrollbar{width:12px;height:12px}
+.escroll::-webkit-scrollbar-track,.notes::-webkit-scrollbar-track,.drawer::-webkit-scrollbar-track,.pmenu::-webkit-scrollbar-track{background:transparent}
+.escroll::-webkit-scrollbar-thumb,.notes::-webkit-scrollbar-thumb,.drawer::-webkit-scrollbar-thumb{background-color:var(--line-strong);border:4px solid transparent;background-clip:padding-box;border-radius:12px;min-height:40px}
+.pmenu::-webkit-scrollbar-thumb{background-color:rgba(255,255,255,.18);border:4px solid transparent;background-clip:padding-box;border-radius:12px}
+.escroll::-webkit-scrollbar-button,.notes::-webkit-scrollbar-button,.drawer::-webkit-scrollbar-button,.pmenu::-webkit-scrollbar-button{display:none;width:0;height:0}
+.escroll::-webkit-scrollbar-corner,.notes::-webkit-scrollbar-corner,.drawer::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){.escroll,.notes,.drawer{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}.pmenu{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
+.turn{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:9px 8px;border-radius:var(--r2);transition:opacity .3s ease}
+.turn .ts{font-family:var(--mono);font-size:11px;color:var(--faint);padding-top:3px;text-align:left}
+.turn .who{font-weight:600;font-size:13px;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px}
+.turn .who small{font-weight:400;color:var(--muted)}
+.turn p{margin:3px 0 0;line-height:1.7;font-size:13.5px}
+.evidence.focused .turn{opacity:.42}
+.evidence.focused .turn.rel{opacity:1}
+.turn.rel .ts{color:var(--accent)}
+mark.ev{background:transparent;color:inherit;border-radius:3px;padding:1px 0;text-decoration:underline;text-decoration-color:var(--line-strong);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+mark.ev.on{background:var(--ev-soft);text-decoration:none;box-shadow:0 0 0 1.5px var(--accent);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 2px}
+mark.ev.on.draw{animation:evdraw .45s var(--ease) both}
+@keyframes evdraw{from{box-shadow:0 0 0 6px transparent;background-color:transparent}}
+.evtag{display:inline-flex;align-items:center;background:var(--accent-solid);color:var(--accent-fg);font-size:10.5px;font-weight:600;line-height:17px;padding:0 6px;border-radius:var(--r1);white-space:nowrap;letter-spacing:.01em}
+.docview{padding:12px 14px;display:grid;gap:12px}
+.docfile{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:var(--r3);padding:10px 12px}
+.docfile .ic{width:26px;height:32px;border-radius:var(--r1);background:var(--bad-soft);color:var(--bad);font-size:9px;font-weight:700;display:grid;place-items:center;flex:none}
+.docfile small{display:block;color:var(--muted);font-size:12px}
+.docpage{border:1px solid var(--line);border-radius:var(--r3);padding:18px;font-family:var(--serif);font-size:15.5px;line-height:1.6;display:grid;gap:10px;background:var(--surface-2)}
+.docpage h4{margin:0;font-size:17px;font-weight:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.docpage p{margin:0;color:var(--muted)}
+.docpage p.clause{color:var(--fg)}
+.sfnote{margin:10px 6px;border:1px dashed var(--line-strong);border-radius:var(--r3);padding:12px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:flex-start}
+.sfdot{width:22px;height:22px;border-radius:50%;background:var(--sf);color:#fff;font-weight:700;font-size:8.5px;display:grid;place-items:center;flex:none}
+
+/* decision card */
+.focuscard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);box-shadow:var(--shadow);padding:22px;display:grid;gap:16px}
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pips{display:flex;gap:4px}
+.pips i{width:22px;height:3px;border-radius:2px;background:var(--surface-3);display:block;overflow:hidden;position:relative}
+.pips i::after{content:"";position:absolute;inset:0;transform:scaleX(0);transform-origin:left;background:var(--good);transition:transform .3s var(--ease)}
+.pips i.on::after{transform:scaleX(1)}
+.pips i.cur:not(.on)::after{transform:scaleX(.4);background:var(--pri)}
+.pips i.fill::after{animation:pipfill .42s var(--ease) both}
+.pips i.cg::after{animation:pipcur .42s var(--ease) both}
+@keyframes pipfill{from{transform:scaleX(.4)}}
+@keyframes pipcur{from{transform:scaleX(.05)}}
+.fc-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fc-title h3{margin:0;font-family:var(--serif);font-weight:400;font-size:42px;line-height:1;letter-spacing:-.02em;font-variation-settings:"opsz" 72}
+.fc-why{margin:-4px 0 0;color:var(--muted);max-width:62ch;font-size:14.5px}
+.fc-why .wt{color:var(--fg);font-weight:500}
+.fc-why .wt i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:2px;background:var(--faint)}
+.fc-why .wt.warn i{background:var(--warn)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{cursor:pointer;position:relative;text-align:left;border:1px solid var(--line-strong);border-radius:var(--r3);padding:15px;display:grid;gap:7px;background:var(--surface);align-content:start;transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease,transform .16s var(--ease)}
+.choice:active{transform:scale(.99)}
+.choice .lab{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.choice .lab b{color:var(--fg);font-weight:600}
+.choice .v{font-size:24px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums;line-height:1.15}
+.choice q{font-size:13px;color:var(--fg);quotes:none;line-height:1.55}
+.choice .note{font-size:13px;color:var(--muted)}
+.choice.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--ev-ring)}
+.choice .ring{position:absolute;top:14px;right:14px;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.choice .picked{position:absolute;top:14px;right:14px;width:18px;height:18px;border-radius:50%;background:var(--accent-solid);color:var(--accent-fg);display:grid;place-items:center}
+.choice .picked svg{width:10px;height:10px}
+.other{grid-column:1 / -1;border:1px dashed var(--line-strong);border-radius:var(--r3);padding:11px 14px;display:flex;align-items:center;gap:10px;color:var(--muted);background:transparent;text-align:left;font-size:14px;cursor:pointer;min-height:48px;transition:border-color .2s ease,background-color .2s ease;width:100%}
+.other svg{width:13px;height:13px;flex:none}
+.other.open{border-style:solid;border-color:var(--accent);background:var(--surface);color:var(--fg);cursor:default;padding:5px 5px 5px 14px;box-shadow:0 0 0 3px var(--ev-ring)}
+.other input{flex:1;border:0;outline:none;font-size:16px;font-weight:500;background:transparent;min-width:0;padding:5px 0}
+.other.sel{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}
+.other.sel b{font-size:16px}
+.other .pk{width:18px;height:18px;border-radius:50%;background:var(--accent-solid);color:var(--accent-fg);display:grid;place-items:center;flex:none}
+.other .pk svg{width:10px;height:10px}
+.xbtn{width:30px;height:30px;border-radius:var(--r2);display:grid;place-items:center;color:var(--muted)}
+.inline-ev{display:none;font-size:13px;background:var(--surface-2);border-radius:var(--r3);padding:10px 12px;line-height:1.6}
+.inline-ev mark{background:var(--ev-soft);box-shadow:0 0 0 1.5px var(--accent);border-radius:3px;color:inherit}
+.ai-note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--fg);background:var(--surface-2);border-radius:var(--r3);padding:11px 13px}
+.ai-note .ic{width:16px;height:20px;display:grid;place-items:center;flex:none;color:var(--accent)}
+.ai-note .ic svg{width:13px;height:13px}
+.ai-note.impact{background:var(--warn-soft)}
+.ai-note.impact .ic{color:var(--warn)}
+.queue{display:grid;gap:6px}
+.queue>*{min-width:0}
+.qrow{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:var(--r3);border:1px solid var(--line);background:var(--surface);font-size:14px;text-align:left;width:100%;box-shadow:var(--shadow-sm)}
+.qrow .f{font-family:var(--serif);font-size:19px;min-width:110px}
+.qrow .v{color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* check step */
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);padding:16px 18px;display:grid;gap:9px;box-shadow:var(--shadow-sm);transition:border-color .2s ease,box-shadow .2s ease}
+.ccard.cur{border-color:var(--accent-line);box-shadow:var(--shadow),0 0 0 3px var(--ev-ring)}
+.ccard .row1{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ccard .fname{font-family:var(--serif);font-size:23px;line-height:1.15}
+.ccard .val{font-size:16px;font-weight:500}
+.ccard .reason{font-size:13px;color:var(--muted);margin:0}
+.ccard .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.done-line{display:flex;align-items:center;gap:7px;color:var(--good);font-size:13px;font-weight:500}
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);padding:12px 16px;box-shadow:var(--shadow-sm)}
+details.fold summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;flex-wrap:wrap}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary .chev{transition:transform .2s var(--ease);color:var(--muted)}
+details.fold[open] summary .chev{transform:rotate(90deg)}
+details.fold summary b{font-weight:500}
+details.fold[open] .mini{animation:fade .2s var(--ease)}
+.mini{display:grid;margin-top:10px}
+.mini .r{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start;font-size:13.5px}
+.mini .r .f{color:var(--muted)}
+.mini .r.off .v{color:var(--faint);text-decoration:line-through}
+.editbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.editbox input{flex:1;min-width:160px;border:1px solid var(--accent);border-radius:var(--r2);padding:7px 10px;background:var(--surface);box-shadow:0 0 0 3px var(--ev-ring);outline:none;font-size:16px}
+
+/* send step */
+.record{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);overflow:hidden;box-shadow:var(--shadow-sm)}
+.rec-head{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ico{width:28px;height:28px;border-radius:var(--r2);display:grid;place-items:center;font-size:9px;font-weight:700;flex:none;letter-spacing:.03em}
+.ico.opp{background:var(--sf);color:#fff}
+.ico.con{background:var(--accent-soft);color:var(--accent)}
+.ico.task{background:var(--good-soft);color:var(--good)}
+.ico.act{background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.rec-head .t{flex:1;min-width:0}
+.rec-head .t b{display:block;font-weight:600}
+.rec-head .t small{color:var(--muted);font-size:12.5px}
+.rec-state{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500}
+.drow{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) auto;gap:12px;padding:11px 18px;border-top:1px solid var(--line);align-items:center;font-size:13.5px}
+.diff .drow:first-child{border-top:0}
+.drow .f b{font-weight:500;display:block}
+.drow .f code{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.drow .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;font-variant-numeric:tabular-nums}
+.drow .old{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--bad-line);text-decoration-thickness:1.5px}
+.drow .arrow{color:var(--faint)}
+.drow .new{font-weight:600;background:var(--good-soft);border-radius:var(--r1);padding:0 5px}
+.drow.sub{background:var(--surface-2)}
+.drow .impact{grid-column:2 / -1;font-size:12.5px;color:var(--warn);display:flex;gap:6px;align-items:center;margin-top:-4px}
+.toggle{position:relative;width:34px;height:20px;border-radius:999px;background:var(--line-strong);flex:none;transition:background-color .2s ease}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .22s var(--ease)}
+.toggle[aria-checked="true"]{background:var(--pri)}
+.toggle[aria-checked="true"]::after{transform:translateX(14px)}
+.toggle[aria-checked="true"].flip::after{animation:knobon .28s var(--ease)}
+.toggle[aria-checked="false"].flip::after{animation:knoboff .28s var(--ease)}
+@keyframes knobon{0%{transform:translateX(0)}45%{transform:translateX(5px) scaleX(1.3)}100%{transform:translateX(14px)}}
+@keyframes knoboff{0%{transform:translateX(14px)}45%{transform:translateX(9px) scaleX(1.3)}100%{transform:translateX(0)}}
+.toggle[aria-checked="true"]::after{background:var(--pri-fg)}
+.con-extra{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:2px}
+.con-extra input{border:1px solid var(--line-strong);border-radius:var(--r2);padding:6px 10px;min-width:0;flex:1;max-width:220px;background:var(--surface);outline:none;font-size:16px}
+.con-extra input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ev-ring)}
+.req{font-size:12.5px;color:var(--warn)}
+.rules{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);padding:11px 15px;border:1px dashed var(--line-strong);border-radius:var(--r3)}
+.rules svg{flex:none;margin-top:2px;width:14px;height:14px}
+.errbox{border:1px solid var(--bad-line);background:var(--bad-soft);border-radius:var(--r4);padding:15px 17px;display:grid;gap:10px}
+.errbox h3{margin:0;font-size:15px;color:var(--bad);display:flex;gap:8px;align-items:center}
+.errbox p{margin:0;font-size:13.5px}
+.errbox code{font-family:var(--mono);font-size:12px;background:var(--surface);border-radius:var(--r1);padding:0 5px}
+.errbox .acts{display:flex;gap:8px;flex-wrap:wrap}
+.showcodes{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-self:end;cursor:pointer}
+
+/* done */
+.receipt{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);overflow:hidden;box-shadow:var(--shadow)}
+.rc-hero{position:relative;display:grid;gap:14px;padding:26px 24px 22px;border-bottom:1px solid var(--line);overflow:hidden;background:linear-gradient(110deg,var(--wash-1),var(--wash-2) 50%,var(--wash-3))}
+.bigtick{width:44px;height:44px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;box-shadow:0 0 0 6px color-mix(in srgb,var(--good-soft) 50%,transparent)}
+.bigtick svg{width:22px;height:22px}
+.bigtick path{stroke-dasharray:20;stroke-dashoffset:0}
+.bigtick.draw{animation:pop .3s var(--ease) both}
+.bigtick.draw path{animation:tickdraw .4s .15s var(--ease) both}
+@keyframes tickdraw{from{stroke-dashoffset:20}}
+.rc-hero h2{margin:0;font-family:var(--serif);font-weight:400;font-size:36px;line-height:1.05;letter-spacing:-.02em;font-variation-settings:"opsz" 72}
+.rc-hero p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.rl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;padding:11px 24px;border-top:1px solid var(--line);font-size:13.5px;align-items:center}
+.rlog .rl:first-child{border-top:0}
+.rl .t{color:var(--faint)}
+.rl .w{position:relative;justify-self:start}
+.rl.undone .w{color:var(--faint)}
+.rl.undone .w::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-1px;border-radius:1px;background:currentColor;transform-origin:left}
+.rl.strike .w::after{animation:strike .32s var(--ease) both}
+@keyframes strike{from{transform:scaleX(0)}}
+.nexts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.nx{border:1px solid var(--line);background:var(--surface);border-radius:var(--r4);padding:15px;text-align:left;display:grid;gap:5px;align-content:start;box-shadow:var(--shadow-sm);transition:transform .16s var(--ease)}
+.nx:active{transform:scale(.98)}
+.nx b{font-weight:600}
+.nx span{color:var(--muted);font-size:13px}
+.nx .ag{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+
+/* drawers, toast */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;display:flex;justify-content:flex-end;animation:fade .2s var(--ease)}
+.drawer{width:min(540px,100%);height:100%;background:var(--bg);box-shadow:var(--shadow-lg);overflow:auto;padding:20px max(20px,env(safe-area-inset-right,0px)) calc(100px + env(safe-area-inset-bottom,0px)) 20px;display:grid;gap:12px;align-content:start;animation:drawerin .4s var(--drawer)}
+@keyframes drawerin{from{transform:translateX(100%)}}
+.drawer header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:env(safe-area-inset-top,0px)}
+.drawer h2{margin:0;font-family:var(--serif);font-weight:400;font-size:30px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);padding:15px 17px;display:grid;gap:8px;box-shadow:var(--shadow-sm)}
+.card p,.card ul{margin:0}
+.card ul{padding-left:18px;display:grid;gap:6px}
+.email .hdr div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.email .hdr span:first-child{color:var(--muted)}
+.ebody{padding:12px 0;line-height:1.7;outline:none}
+.ebody p{margin:0 0 10px}
+.ebody ul{margin:0 0 10px;padding-left:20px}
+.slack{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);padding:15px;display:grid;gap:10px;font-size:14px}
+.sl-item{border-left:3px solid var(--line-strong);padding:4px 0 4px 12px;display:grid;gap:8px}
+.sl-btns{display:flex;gap:6px;flex-wrap:wrap}
+.sl-btn{border:1px solid var(--line-strong);border-radius:var(--r2);padding:4px 10px;font-size:13px;font-weight:600;background:var(--surface)}
+.cpy{min-width:86px}
+.cpy .cp-in{display:inline-flex;align-items:center;gap:6px}
+.cpy svg{width:11px;height:11px}
+.cpy.ok{color:var(--good);border-color:var(--good-line)}
+.cpy.ok .cp-in{animation:pop .22s var(--ease) both}
+.sl-btn.pri{background:var(--good);border-color:var(--good);color:var(--surface)}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--ink-fg);padding:9px 15px;border-radius:var(--r3);font-size:13px;z-index:70;box-shadow:var(--shadow-lg);max-width:calc(100vw - 32px);display:flex;gap:14px;align-items:center;transform:translateX(-50%)}
+.toast.in{animation:toastin .4s ease}
+@keyframes toastin{from{transform:translate(-50%,12px);opacity:0}}
+.toast button{color:var(--ink-fg);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+
+/* ===== transient states: opening a call, sending to Salesforce ===== */
+.veil{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(var(--dock-space) + 16px) max(16px,env(safe-area-inset-left,0px));background:var(--veil);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);animation:fade .2s ease}
+.veil.out{animation:veilout .3s var(--ease) forwards}
+@keyframes veilout{to{opacity:0}}
+.tcard{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);box-shadow:var(--shadow-lg);overflow:hidden;animation:tcardin .35s var(--ease) both}
+.tcard.ld{width:min(360px,100%)}
+@keyframes tcardin{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.tc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 0}
+.tc-head b{font-weight:600}
+.tc-head small{color:var(--muted);font-size:12.5px}
+.tc-count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.tc-art{margin:14px 18px 0;border-radius:var(--r3);background:linear-gradient(115deg,var(--wash-1),var(--wash-2) 55%,var(--wash-3));box-shadow:inset 0 0 0 1px var(--line);position:relative;overflow:hidden}
+.tc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px 9px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+
+/* opening a call: one cassette, two reels, one status line */
+.ld-art{display:grid;place-items:center;padding:24px 0 22px}
+.cas{width:208px;max-width:74%;height:auto;display:block;opacity:0;transform:translateY(8px);overflow:visible}
+.cas.go{animation:casin .5s var(--ease) forwards}
+@keyframes casin{to{opacity:1;transform:none}}
+.cas .c-body{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.25}
+.cas .c-label{fill:var(--accent-soft);stroke:var(--accent-line);stroke-width:1}
+.cas .c-text{fill:var(--accent);font-family:var(--mono);font-size:8px;letter-spacing:.08em;font-weight:500}
+.cas .c-win{fill:var(--bg);stroke:var(--line);stroke-width:1}
+.cas .c-pack{fill:var(--fg);opacity:.2;transform-box:fill-box;transform-origin:center}
+.cas .pR{transform:scale(.62)}
+.cas.run .pL{animation:packL 2.8s linear forwards}
+.cas.run .pR{animation:packR 2.8s linear forwards}
+@keyframes packL{from{transform:scale(1)}to{transform:scale(.62)}}
+@keyframes packR{from{transform:scale(.62)}to{transform:scale(1)}}
+.cas .c-hub{transform-box:fill-box;transform-origin:center}
+.cas.run .c-hub{animation:sp 2.4s linear infinite}
+.cas .c-hub circle{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.25}
+.cas .c-hub path{stroke:var(--muted);stroke-width:1.4;stroke-linecap:round;fill:none}
+.cas .c-foot{fill:none;stroke:var(--line-strong);stroke-width:1.25;stroke-linejoin:round}
+.ld-status{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px 18px 10px}
+.ld-txt{min-width:0}
+.ld-txt b{display:block;font-weight:500}
+.ld-txt small{display:block;color:var(--muted);font-family:var(--mono);font-size:11.5px;margin-top:2px}
+.ld-txt.swap{animation:annoin .28s var(--ease)}
+.ld-n{font-size:11.5px;color:var(--faint);white-space:nowrap}
+.ld-bar{height:2px;margin:0 18px 16px;background:var(--surface-3);border-radius:2px;overflow:hidden}
+.ld-bar i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease),background-color .3s ease}
+.ld.fin .ld-bar i{background:var(--good)}
+
+/* sending: records travel to Salesforce, then the card resolves to one tick */
+.sf-art{min-height:148px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) var(--tw,96px) 84px;align-items:center;gap:6px;padding:18px 16px;transition:opacity .25s ease,transform .3s var(--ease)}
+.recs{display:grid;gap:6px;min-width:0}
+.rec{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:6px 8px;font-size:12.5px;box-shadow:var(--shadow-sm);transition:opacity .2s ease,transform .2s var(--ease),border-color .2s ease;min-width:0}
+.rec .ico{width:22px;height:22px;font-size:7.5px;border-radius:var(--r1)}
+.rec .rn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec span.n{margin-left:auto;white-space:nowrap;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.rec.idle{opacity:.55}
+.rec.now{transform:translateX(3px);border-color:var(--accent-line)}
+.rec.ok .n{color:var(--good)}
+.rec.err{border-color:var(--bad-line)}
+.rec.err .n{color:var(--bad)}
+.track{position:relative;height:2px;background-image:linear-gradient(90deg,var(--line-strong) 50%,transparent 0);background-size:6px 2px}
+.pkt{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:2px;background:var(--accent);opacity:0}
+.track.run .pkt{animation:pkt .9s var(--ease-io) infinite}
+.track.run .pkt:nth-child(2){animation-delay:.3s}.track.run .pkt:nth-child(3){animation-delay:.6s}
+@keyframes pkt{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(calc(var(--tw,96px) - 8px));opacity:0}}
+.track.bounce .pkt:first-child{animation:bounce 1s var(--ease-io) forwards;background:var(--bad)}
+@keyframes bounce{0%{transform:translateX(0);opacity:1}55%{transform:translateX(calc(var(--tw,96px) - 10px))}100%{transform:translateX(0);opacity:1}}
+.cloud{position:relative;width:84px;height:58px;display:grid;place-items:center}
+.cloud>svg{width:84px;height:58px;overflow:visible}
+.cloud .cl{fill:var(--sf)}
+.cloud .wm{fill:#fff;font-family:var(--sans);font-weight:600;font-size:12.5px;letter-spacing:-.01em}
+.cloud.recv svg{animation:recv .9s ease-in-out infinite}
+@keyframes recv{50%{transform:scale(1.035)}}
+.cloud.shake svg{animation:shake .4s var(--ease-io) .45s}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.badge{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 3px var(--surface);animation:pop .25s var(--ease) both}
+.badge svg{width:11px;height:11px}
+.badge.err{background:var(--bad)}
+.sf-fin{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;opacity:0;pointer-events:none}
+.sf-art.fin .flow{opacity:0;transform:scale(.98)}
+.sf-art.fin .sf-fin{opacity:1;transition:opacity .3s ease .12s}
+.fin-tick{width:46px;height:46px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;box-shadow:0 0 0 7px color-mix(in srgb,var(--good-soft) 45%,transparent);opacity:0;transform:scale(.9)}
+.sf-art.fin .fin-tick{animation:finin .35s var(--ease) .18s forwards}
+.fin-tick svg{width:22px;height:22px}
+.fin-tick path{stroke-dasharray:20;stroke-dashoffset:20}
+.sf-art.fin .fin-tick path{animation:findraw .4s var(--ease) .36s forwards}
+@keyframes finin{to{opacity:1;transform:none}}
+@keyframes findraw{to{stroke-dashoffset:0}}
+.fin-line{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;opacity:0;transform:translateY(4px)}
+.sf-art.fin .fin-line{animation:finin .3s var(--ease) .5s forwards}
+.fin-line svg{width:24px;height:17px;flex:none}
+
+/* ===== prototype layer: dock, notes, tour ===== */
+.dock{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(1100px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));display:flex;align-items:center;gap:6px;padding:6px;border-radius:var(--r4);background:var(--dock-bg);color:#eef1f1;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 16px 36px -12px rgba(0,0,0,.45);border:1px solid var(--dock-line)}
+.anno{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding-left:8px}
+.anno-tag{font-size:11.5px;color:#9fb0b4;white-space:nowrap;flex:none;font-weight:500;font-family:var(--mono)}
+.anno-line{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.anno-line.swap{animation:annoin .25s var(--ease)}
+@keyframes annoin{from{opacity:0;transform:translateY(4px)}}
+.dbtn{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:var(--r2);font-size:12.5px;font-weight:500;color:#eef1f1;background:rgba(255,255,255,.07);white-space:nowrap;transition:transform .16s var(--ease),background-color .2s ease}
+.dbtn:active{transform:scale(.97)}
+.dbtn svg{width:14px;height:14px}
+.dbtn.more{background:#f3f1ec;color:#0d2a33}
+.dbtn.reset{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.dbtn[aria-expanded="true"]{background:rgba(255,255,255,.18)}
+.theme{width:32px;height:32px;border-radius:var(--r2);display:grid;place-items:center;background:rgba(255,255,255,.07);color:#eef1f1;flex:none;transition:transform .16s var(--ease)}
+.theme:active{transform:scale(.94)}
+.theme svg{width:15px;height:15px}
+.theme.flip svg{animation:spinin .3s var(--ease)}
+@keyframes spinin{from{transform:rotate(-60deg);opacity:0}}
+.vsep{width:1px;height:20px;background:rgba(255,255,255,.12);flex:none;margin:0 2px}
+.pmenu{position:absolute;bottom:calc(100% + 8px);right:0;width:min(320px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;background:#16201f;background:color-mix(in srgb,var(--dock-bg) 100%,#000 0%);color:#eef1f1;border:1px solid var(--dock-line);border-radius:var(--r4);padding:6px;box-shadow:0 22px 50px -12px rgba(0,0,0,.55);display:grid;gap:1px;animation:menuin .18s var(--ease);transform-origin:bottom right}
+@keyframes menuin{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.pmenu small{padding:8px 10px 4px;color:#8c9a9d;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.pmenu button,.pmenu label{display:flex;gap:10px;align-items:center;text-align:left;padding:7px 10px;border-radius:var(--r2);font-size:13px;cursor:pointer;color:inherit}
+.pmenu button:hover,.pmenu label:hover{background:rgba(255,255,255,.07)}
+.pmenu button.cur{background:rgba(255,255,255,.10)}
+.pmenu .code{font-family:var(--mono);font-size:10.5px;color:#8c9a9d;width:22px;flex:none}
+.pmenu hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:6px 4px}
+.pmenu input{accent-color:#f39a6a}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:1px}
+.swc{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.28);flex:none}
+.pmenu .swatches button.cur{background:rgba(255,255,255,.12)}
+
+.nscrim{position:fixed;inset:0;z-index:80;background:var(--scrim);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));animation:fade .2s var(--ease)}
+.notes{width:min(920px,100%);max-height:min(88vh,900px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--r4);box-shadow:var(--shadow-lg);animation:tcardin .3s var(--ease);position:relative}
+.n-hero{position:relative;padding:26px 28px 22px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,var(--wash-1),var(--wash-2) 55%,var(--wash-3))}
+.n-hero h2{margin:8px 0 10px;font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.5vw,42px);line-height:1.05;letter-spacing:-.02em;font-variation-settings:"opsz" 72}
+.n-hero p{margin:0;color:var(--muted);font-size:15px;max-width:66ch}
+.n-hero p.n-line{color:var(--fg);font-size:17px;line-height:1.45;margin-bottom:10px;max-width:60ch;text-wrap:pretty}
+.n-close{position:absolute;top:16px;right:16px;z-index:2;width:34px;height:34px;border-radius:var(--r2);display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.n-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.n-body{padding:22px 28px 28px;display:grid;gap:24px}
+.n-sec h3{margin:0 0 12px;font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.n-sec h3 small{font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+.decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.dec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:13px 15px;display:grid;gap:6px;align-content:start;box-shadow:var(--shadow-sm)}
+.dec .p{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
+.dec p{margin:0;font-size:13.5px;line-height:1.55}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.spec .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:13px 15px;box-shadow:var(--shadow-sm)}
+.spec .box h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:500}
+.spec ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px}
+.spec li{display:flex;gap:8px;align-items:flex-start}
+.spec li::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--faint);margin-top:8px;flex:none}
+.spec .acc li::before{width:12px;height:12px;border-radius:3px;margin-top:3px;background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--good-line)}
+.spec code{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);border-radius:var(--r1);padding:0 4px;word-break:break-word}
+details.craft{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:12px 15px}
+details.craft summary{cursor:pointer;font-weight:500;list-style:none;display:flex;gap:8px;align-items:center}
+details.craft summary::-webkit-details-marker{display:none}
+details.craft[open] summary .chev{transform:rotate(90deg)}
+details.craft ul{margin:10px 0 0;padding-left:18px;display:grid;gap:5px;font-size:13px;color:var(--muted)}
+details.craft b{color:var(--fg);font-weight:500}
+.thesis{display:flex;gap:14px;align-items:flex-start;background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--accent);border-radius:var(--r3);padding:15px 17px}
+.thesis .q{font-family:var(--serif);font-size:40px;line-height:.8;flex:none;color:var(--accent)}
+.thesis p{margin:0;font-size:13.5px;line-height:1.6;opacity:.92}
+.thesis b{font-weight:600}
+
+#tour{position:fixed;inset:0;z-index:90;pointer-events:none}
+#tour.on{pointer-events:auto}
+.spot{position:fixed;border-radius:var(--r3);box-shadow:0 0 0 200vmax var(--tour-scrim),0 0 0 2px var(--accent);transition:top .35s var(--ease-io),left .35s var(--ease-io),width .35s var(--ease-io),height .35s var(--ease-io),opacity .2s ease;pointer-events:none}
+.callout{position:fixed;width:min(330px,calc(100vw - 32px));background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:var(--r4);box-shadow:var(--shadow-lg);padding:14px 14px 11px;display:grid;gap:7px;transition:top .35s var(--ease-io),left .35s var(--ease-io)}
+.callout .k{display:flex;justify-content:space-between;align-items:center}
+.callout h4{margin:0;font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.15}
+.callout p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+.callout .p{font-size:11.5px;font-weight:600;color:var(--accent);font-family:var(--mono)}
+.callout .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.callout .dots{display:flex;gap:4px}
+.callout .dots i{width:5px;height:5px;border-radius:50%;background:var(--line-strong);transition:background-color .2s ease}
+.callout .dots i.on{background:var(--accent)}
+.callout .body{animation:fade .2s var(--ease)}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mobile-only{display:none}
+
+@media (max-width:1040px){
+  :root{--dock-space:84px}
+  .anno-line{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .evidence{display:none}
+  .evidence.sheet{display:flex;position:fixed;inset:auto 0 0 0;top:auto;height:auto;min-height:0;max-height:80vh;border-radius:var(--r4) var(--r4) 0 0;z-index:45;box-shadow:var(--shadow-lg);padding-bottom:calc(var(--dock-space) + env(safe-area-inset-bottom,0px));animation:sheetin .4s var(--drawer)}
+  @keyframes sheetin{from{transform:translateY(100%)}}
+  .inline-ev{display:block}
+  .stage,.grid.solo .stage{max-width:none}
+}
+@media (max-width:640px){
+  .appbar{gap:10px}
+  .appbar.rv .av,.appbar.rv .vdiv,.appbar.rv .mark{display:none}
+  .hbtn{padding:0 10px}
+  .hbtn.tx span{display:none}
+  .stepper{display:flex;width:100%}
+  .step{flex:1}
+  .rl.undone .w{text-decoration:line-through}
+  .rl.undone .w::after{display:none}
+  .choices{grid-template-columns:1fr}
+  .choice .v{font-size:21px}
+  .fc-title h3{font-size:36px}
+  .focuscard{padding:17px}
+  .stage-head h2{font-size:27px}
+  .drow{grid-template-columns:minmax(0,1fr) auto;padding:11px 14px}
+  .drow .ch{grid-column:1 / -1;order:3}
+  .drow .impact{grid-column:1 / -1}
+  .mini .r{grid-template-columns:minmax(0,1fr) auto}
+  .mini .r .v{grid-column:1 / -1;order:3}
+  .feature{grid-template-columns:minmax(0,1fr);padding:17px}
+  .feature .go{justify-items:start;grid-auto-flow:column;align-items:center}
+  .lrow{grid-template-columns:32px minmax(0,1fr);padding:12px 14px}
+  .lrow>.chip{grid-column:2;justify-self:start}
+  .rl{padding:10px 16px}
+  .rc-hero h2{font-size:30px}
+  .qrow .v{white-space:normal}
+  .qrow .f{min-width:0;font-size:17px}
+  :root{--dock-space:118px}
+  .dock{flex-wrap:wrap;gap:6px;padding:8px}
+  .anno{flex:1 1 100%;padding:2px 4px 0;align-items:flex-start}
+  .anno-line{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12.5px;line-height:1.45}
+  .anno-tag{display:none}
+  .dock .more{margin-left:auto}
+  .dbtn .lbl{display:none}
+  .toast{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+  .n-hero,.n-body{padding-left:18px;padding-right:18px}
+  .nscrim{padding:0;place-items:end stretch}
+  .notes{border-radius:var(--r4) var(--r4) 0 0;max-height:92vh}
+  .flow{--tw:64px;grid-template-columns:minmax(0,1fr) var(--tw) 76px;padding:14px 10px}
+  .cloud,.cloud>svg{width:76px;height:53px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-property:opacity,background-color,color,border-color!important}
+  .cas{transform:none;opacity:1}.fin-tick,.fin-line{opacity:1;transform:none}.fin-tick path{stroke-dashoffset:0}.escroll{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="shell" id="app"></div>
+<div id="overlay"></div>
+<div id="fx"></div>
+<div id="dockwrap"></div>
+<div id="tour" aria-live="polite"></div>
+
+<script>
+(function(){
+const LOGO = 'data:image/png;base64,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';
+const I = {
+  play:'<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>',
+  pause:'<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z"/></svg>',
+  tick:'<svg class="ck" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg>',
+  bigtick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>',
+  spark:'<svg class="spark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>',
+  wave:'<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z"/></svg>',
+  back:'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>',
+  shield:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.5l5 2v4c0 3.2-2.2 5.6-5 7-2.8-1.4-5-3.8-5-7v-4z"/></svg>',
+  x:'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  warn:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3.2M8 11.6v.4"/></svg>',
+  plus:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
+  sun:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>',
+  moon:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3z"/></svg>',
+  sliders:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7M12 4h2M2 12h2M7 12h7"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5.5" cy="12" r="1.5"/></svg>',
+  book:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5 2-1.3 4-1.3 6-.5v9c-2-.8-4-.8-6 .5-2-1.3-4-1.3-6-.5z"/><path d="M8 4v9"/></svg>',
+  reset:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>',
+  panel:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M6.25 2.75v10.5"/></svg>',
+  notes:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 1.75h5.5l3 3v9.5h-8.5z"/><path d="M6 7.5h4.5M6 10.25h4.5"/></svg>',
+  arrow:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>',
+  excl:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 2.5v4.2M6 9.3v.2"/></svg>'
+};
+
+/* ---------- example data (all fictional) ---------- */
+const PEOPLE = {
+  me:{name:'Stephanie', role:'You', ini:'S'},
+  tom:{name:'Tom Becker', role:'VP Operations', ini:'TB'},
+  priya:{name:'Priya Nair', role:'Head of IT', ini:'PN'}
+};
+const T = [
+  {id:'t1', ts:'00:12', s:12, who:'me', text:'Thanks both for making time again. Last time we covered scheduling, so today I’d like to get into rollout and how you’d make the decision.'},
+  {id:'t2', ts:'01:05', s:65, who:'tom', text:'Sure. Quick context for Priya: she’s joining because anything we buy goes through her security review.'},
+  {id:'t3', ts:'03:40', s:220, who:'tom', text:'The big one is still scheduling. Each depot spends about three hours a day building the dispatch plan by hand.'},
+  {id:'t4', ts:'07:15', s:435, who:'tom', text:'We’ve got about 120 dispatchers across the three depots, and they’d all need access.'},
+  {id:'t5', ts:'09:30', s:570, who:'priya', text:'We’re also trialling Routewise at the Leeds depot, so we’ll be comparing the two.'},
+  {id:'t6', ts:'12:02', s:722, who:'me', text:'Understood. What would make one of us a clear winner for you?'},
+  {id:'t7', ts:'12:20', s:740, who:'tom', text:'Honestly, whether the depot managers actually use it. I want them to see a demo before we go any further.'},
+  {id:'t8', ts:'15:48', s:948, who:'tom', text:'Anything over a hundred thousand goes to Ruth in finance for sign-off.'},
+  {id:'t9', ts:'18:42', s:1122, who:'tom', text:'With her review, we’re realistically looking at end of Q1 rather than January.'},
+  {id:'t10', ts:'20:10', s:1210, who:'tom', text:'There’s budget set aside this year. It’s really just about timing.'},
+  {id:'t11', ts:'21:30', s:1290, who:'priya', text:'I’ll need your security questionnaire before IT can sign anything off, and your SSO details.'},
+  {id:'t12', ts:'22:30', s:1350, who:'me', text:'I’ll send the questionnaire by Friday. Could we get the depot managers on a demo next week?'},
+  {id:'t13', ts:'23:05', s:1385, who:'tom', text:'Thursday the 10th at 2 works. I’ll invite the three depot managers.'},
+  {id:'t14', ts:'24:40', s:1480, who:'priya', text:'I’ll send over our SSO requirements doc after this.'}
+];
+const DURATION = 2040;
+const mm = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const atTurn = pos => { let c = T[0]; for (const t of T) if (t.s <= pos) c = t; return c; };
+/* waveform: a seeded speech envelope, quieter where Stephanie speaks, with a short pause just before each new turn */
+const WAVE_N = 56;
+const WAVE = (() => {
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  return Array.from({length: WAVE_N}, (_, i) => {
+    const a = i / WAVE_N * DURATION, b = (i + 1) / WAVE_N * DURATION;
+    const turn = atTurn(b);
+    const pause = T.some(t => t.s >= b && t.s < b + (b - a));
+    const env = .5 + .5 * Math.sin(i * .55) * Math.sin(i * .13 + 1);
+    let h = (.32 + .68 * rnd()) * (.5 + .5 * env) * (turn.who === 'me' ? .78 : 1);
+    if (pause) h *= .4;
+    return +Math.max(.1, Math.min(1, h)).toFixed(3);
+  });
+})();
+const SPANS = {
+  s2:{t:'t2', text:'anything we buy goes through her security review'},
+  s3:{t:'t3', text:'about three hours a day building the dispatch plan by hand'},
+  s4:{t:'t4', text:'about 120 dispatchers across the three depots'},
+  s5:{t:'t5', text:'trialling Routewise at the Leeds depot'},
+  s7:{t:'t7', text:'see a demo before we go any further'},
+  s8:{t:'t8', text:'Anything over a hundred thousand goes to Ruth in finance for sign-off'},
+  s9:{t:'t9', text:'end of Q1 rather than January'},
+  s10:{t:'t10', text:'budget set aside this year'},
+  s11:{t:'t11', text:'security questionnaire before IT can sign anything off'},
+  s12:{t:'t12', text:'send the questionnaire by Friday'},
+  s13:{t:'t13', text:'Thursday the 10th at 2 works'},
+  s14:{t:'t14', text:'send over our SSO requirements doc'},
+  rfp:{doc:true, text:'85 named users'}
+};
+const HELD = [
+  {id:'close', field:'Close date', api:'CloseDate', tag:['warn','Moves the forecast'], why:'Tom pushed the decision back for a finance review. Close dates move the forecast, so Airspeed doesn’t change them without you.',
+   crm:{v:'30 Jan 2027', note:'Set by you on 12 Nov'}, call:{v:'31 Mar 2027', quote:'“…we’re realistically looking at end of Q1 rather than January.”', ev:['s9']}, other:'Another date', ph:'e.g. 15 Mar 2027'},
+  {id:'seats', field:'Seats', api:'Seats__c', tag:['neutral','Sources disagree'], why:'The call and the RFP give different numbers. They are probably counting different groups.',
+   crm:{v:'85', note:'Matches the RFP', ev:['rfp']}, call:{v:'120', quote:'“We’ve got about 120 dispatchers across the three depots…”', ev:['s4']},
+   tip:'The RFP licenses 85 named users (supervisors and depot leads). Tom said 120 dispatchers. Amount stays at £96,000 either way.', other:'Another number', ph:'e.g. 100'},
+  {id:'stage', field:'Stage', api:'StageName', tag:['warn','Moves the forecast'], why:'They asked for a demo for the wider team, and IT has started its security review.',
+   crm:{v:'Discovery', note:'Since 12 Nov'}, call:{v:'Evaluation', quote:'“I want them to see a demo before we go any further.”', ev:['s7','s11']},
+   impact:'Choosing Evaluation moves this deal from Pipeline to Best case in your forecast.', other:'Another stage', ph:'e.g. Proposal'}
+];
+const INFERRED = [
+  {id:'eb', field:'Economic buyer', api:'Economic_Buyer__c', v:'Ruth, Finance', why:'Her role was inferred and only her first name was said.', ev:['s8']},
+  {id:'process', field:'Decision process', api:'Decision_Process__c', v:'Depot managers see a demo → IT security review → CFO sign-off over £100k', why:'Pieced together from three moments in the call.', ev:['s7','s11','s8']}
+];
+const CONFIDENT = [
+  {id:'next', field:'Next step', api:'NextStep', v:'Demo for depot managers Thu 10 Dec, 2pm. Security questionnaire to Priya by Fri 4 Dec.', ev:['s12','s13']},
+  {id:'pain', field:'Pain', api:'Pain__c', v:'Each depot spends about 3 hours a day building the dispatch plan by hand.', ev:['s3']},
+  {id:'competitor', field:'Competitor', api:'Competitor__c', v:'Routewise (trial at the Leeds depot)', ev:['s5']}
+];
+const NOTWRITTEN = {id:'budget', field:'Budget', api:'Budget_Status__c', v:'Budget set aside this year', why:'“This year” could mean the calendar year or Halden’s financial year, so Airspeed left it out.', ev:['s10']};
+const TASKS = [
+  {id:'tq', title:'Send the security questionnaire to Priya', due:'Fri 4 Dec', ev:['s12']},
+  {id:'td', title:'Demo for the three depot managers', due:'Thu 10 Dec, 2pm', ev:['s13']},
+  {id:'ts', title:'Chase SSO requirements from Priya', due:'Mon 7 Dec', ev:['s14']}
+];
+const ALLITEMS = {};
+[...HELD, ...INFERRED, ...CONFIDENT, NOTWRITTEN, ...TASKS].forEach(x => ALLITEMS[x.id] = x);
+TASKS.forEach(t => { t.field = 'Task · ' + t.due; });
+ALLITEMS.ruth = {id:'ruth', field:'New contact: Ruth', ev:['s8']};
+ALLITEMS.priya = {id:'priya', field:'Contact role: Priya Nair', ev:['s2','s11']};
+
+/* ---------- state ---------- */
+const fresh = () => ({
+  view:'list', step:1, cur:0,
+  held:{}, customOpen:false, customVal:'',
+  checked:{}, edits:{}, editing:null, undone:{}, budget:false,
+  focus:null, focusSide:'call', evTab:'transcript', sheet:false, scroll:false,
+  playing:false, pos:0,
+  ruth:{on:false, last:''}, priya:true, tasks:{tq:true, td:true, ts:true}, codes:false,
+  send:'idle', prog:{}, fixComp:false, keepStage:false,
+  receipt:[], rundone:{}, drawer:null, proto:false, toast:null, notes:null, tx:null, max:1
+});
+let S = fresh();
+let simError = true;
+let tour = null;
+let FX = null; /* active illustrated transient: {kind:'load'|'send', hold, ...} */
+
+/* ---------- motion bookkeeping ---------- */
+let prevKeys = new Set(), curKeys = new Set();
+const ani = (key, cls) => { curKeys.add(key); return prevKeys.has(key) ? '' : ' ' + (cls || 'enter'); };
+const memo = {};
+const numMem = {};
+const rollNum = (key, n) => { const was = numMem[key]; numMem[key] = n; const c = was === undefined || was === n ? '' : n > was ? ' up' : ' down'; return `<span class="num${c}">${n}</span>`; };
+const flipped = (key, val) => { const was = memo[key]; memo[key] = val; return was !== undefined && was !== val ? ' flip' : ''; };
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tById = id => T.find(t => t.id === id);
+const heldVal = h => { const d = S.held[h.id]; if (!d) return null; return d.c === 'call' ? h.call.v : d.c === 'crm' ? h.crm.v : d.v; };
+const heldChanged = h => { const d = S.held[h.id]; return d && d.c !== 'crm' && heldVal(h) !== h.crm.v; };
+const heldLeft = () => HELD.filter(h => !S.held[h.id]).length;
+const inferredLeft = () => INFERRED.filter(r => !S.checked[r.id]).length;
+const valOf = r => S.edits[r.id] != null ? S.edits[r.id] : r.v;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = () => matchMedia('(max-width:1040px)').matches;
+const srcChip = id => {
+  const sp = SPANS[id];
+  if (sp.doc) return `<button class="src doc" data-act="ev" data-span="${id}" aria-label="Show RFP page 3">RFP p.3</button>`;
+  const t = tById(sp.t);
+  return `<button class="src" data-act="ev" data-span="${id}" aria-label="Show ${t.ts} in the call">${I.wave}${t.ts}</button>`;
+};
+const chips = ids => (ids || []).map(srcChip).join(' ');
+function activeSpans(){
+  if (!S.focus) return [];
+  if (S.focus.startsWith('span:')) return [S.focus.slice(5)];
+  const it = ALLITEMS[S.focus]; if (!it) return [];
+  const h = HELD.find(x => x.id === S.focus);
+  if (h) return (S.focusSide === 'crm' ? h.crm.ev : h.call.ev) || [];
+  return it.ev || [];
+}
+function focusLabel(){
+  if (!S.focus) return null;
+  if (S.focus.startsWith('span:')) { const k = S.focus.slice(5); const o = Object.values(ALLITEMS).find(it => (it.ev||[]).includes(k) || (it.call && it.call.ev.includes(k)) || (it.crm && it.crm.ev && it.crm.ev.includes(k))); return o ? o.field : 'Source'; }
+  const it = ALLITEMS[S.focus];
+  const h = HELD.find(x => x.id === S.focus);
+  if (h) return h.field + (S.focusSide === 'crm' ? ' · in Salesforce' : ' · from the call');
+  return it ? it.field : null;
+}
+function setFocus(id, side, opts){
+  S.focus = id; S.focusSide = side || 'call';
+  const spans = activeSpans();
+  if (spans.some(s => SPANS[s].doc)) S.evTab = 'docs';
+  else if (spans.length) { S.evTab = 'transcript'; S.pos = tById(SPANS[spans[0]].t).s; }
+  S.scroll = true;
+  if (opts && opts.sheet) S.sheet = true;
+}
+let toastT;
+function toast(msg, undo){ S.toast = {msg, undo, n:(S.toast ? S.toast.n + 1 : 1)}; clearTimeout(toastT); toastT = setTimeout(() => { S.toast = null; render(); }, 4200); }
+const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+
+/* ---------- views ---------- */
+function appbar(inner, cls){
+  return `<header class="appbar ${cls || ''}"><img class="mark" src="${LOGO}" alt="Airspeed" width="28" height="28">${inner || '<span class="sp"></span>'}<span class="av" aria-label="Signed in as Stephanie">S</span></header>`;
+}
+
+function listView(){
+  const done = S.send === 'done';
+  const featured = done ? '' : `<button class="feature${ani('feat')}" data-act="open" data-tour="needs">
+      <div style="min-width:0">
+        <div class="co"><span class="logo" aria-hidden="true">H</span><div style="min-width:0"><h2>Halden Freight · Discovery call 2</h2><div class="s">Today, 10:00 · 34 min · Tom Becker, Priya Nair</div></div></div>
+        <div class="changed" data-tour="changed"><span class="eyebrow">Since the last call</span><span class="c">Close date may slip to <b>Q1</b></span><span class="c">New stakeholder <b>Ruth</b>, Finance</span><span class="c">Competitor <b>Routewise</b></span></div>
+      </div>
+      <div class="go"><span class="btn pri">Review${I.arrow}</span><span class="est">3 to decide · about 2 min</span></div>
+    </button>`;
+  const sent = S.receipt.filter(r => !S.rundone[r.id]).length;
+  return `${appbar()}
+  <section class="hello${ani('hello'+done)}"><span class="eyebrow">Tuesday 1 December</span>
+    <h1>${done ? 'All clear, Stephanie.' : greeting() + ', Stephanie.'}</h1></section>
+  ${done ? '' : `<div class="section-label"><span class="eyebrow">Needs you</span></div>`}
+  ${featured}
+  <div class="section-label"><span class="eyebrow">Done today</span></div>
+  <div class="list${ani('donelist'+done,'stagger')}" data-tour="done-today">
+    ${done ? `<button class="lrow" data-act="open"><span class="logo">H</span><div style="min-width:0"><div class="t">Halden Freight · Discovery call 2</div><div class="s">Reviewed at 10:44 · ${sent} ${sent===1?'change':'changes'} sent</div></div><span class="chip good"><span class="dot"></span>In Salesforce</span></button>` : ''}
+    <div class="lrow"><span class="logo">C</span><div style="min-width:0"><div class="t">Corvel Health · Pricing review</div><div class="s">Today, 11:30 · 6 updates written, nothing to decide</div></div><span class="chip good"><span class="dot"></span>In Salesforce</span></div>
+    <div class="lrow"><span class="logo">B</span><div style="min-width:0"><div class="t">Brightwater Utilities · Intro call</div><div class="s">Today, 13:00 · 41 min</div></div><span class="chip neutral"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Processing…</span></div>
+  </div>
+  <p class="concept">A concept by Nishant Dash, made for Airspeed. Not an Airspeed product. Companies, people and figures are made up.</p>`;
+}
+
+function stepper(){
+  const fin = S.send === 'done';
+  const steps = [[1,'Decide'], [2,'Check'], [3,'Send']];
+  return `<nav class="stepper" aria-label="Review steps" data-tour="stepper"><span class="ind" aria-hidden="true"></span>${steps.map(([n,l]) => {
+    const done = fin || n < S.step;
+    const on = !fin && n === S.step;
+    const dis = !on && (fin || S.send === 'sending' || n > (S.max || 1));
+    return `<button class="step ${on?'on':''} ${done?'done':''}" data-act="go" data-v="${n}" ${dis?'disabled':''} ${on?'aria-current="step"':''}><span class="n${on ? ani('ston'+n,'pop') : done ? ani('stdone'+n,'tk') : ''}">${done ? I.tick : n}</span><span class="l">${l}</span></button>`; }).join('')}</nav>`;
+}
+function actionBar(left, mid, right){ return `<div class="actionbar" data-tour="actionbar">${left || '<span></span>'}<span class="mid">${mid || ''}</span>${right || ''}</div>`; }
+
+function turnHtml(t, act){
+  let txt = esc(t.text);
+  Object.entries(SPANS).forEach(([k, sp]) => {
+    if (sp.t !== t.id) return;
+    const on = act.includes(k);
+    txt = txt.replace(esc(sp.text), `<mark class="ev${on ? ' on' + ani('mk:' + S.focus + ':' + S.focusSide + ':' + k, 'draw') : ''}" data-act="ev" data-span="${k}">${esc(sp.text)}</mark>`);
+  });
+  return txt;
+}
+
+function evidencePanel(){
+  const act = activeSpans();
+  const label = focusLabel();
+  const relTurns = new Set(act.filter(s => !SPANS[s].doc).map(s => SPANS[s].t));
+  const fk = S.focus + ':' + S.focusSide;
+  const p = S.pos / DURATION;
+  const hi = S.playing ? Math.min(WAVE_N - 1, Math.floor(p * WAVE_N)) : -1;
+  const kOf = id => Math.min(WAVE_N - 1, Math.floor(tById(id).s / DURATION * WAVE_N));
+  const mkIdx = new Set([...relTurns].flatMap(id => { const k = kOf(id); return [k - 1, k, k + 1]; }));
+  const bars = WAVE.map((h, i) => `<i data-i="${i}" class="${mkIdx.has(i) ? 'mk' : ''}${i === hi ? ' hit' : Math.abs(i - hi) === 1 && hi >= 0 ? ' hit2' : ''}" style="--h:${mkIdx.has(i) ? Math.max(h, .66) : h};--i:${i};--t:${(i / (WAVE_N - 1)).toFixed(3)}"></i>`).join('');
+  /* the evidence moments are outlined on the waveform, the same way the phrase is outlined in the transcript */
+  const bands = [...relTurns].map(id => { const a = Math.max(0, kOf(id) - 1), b = Math.min(WAVE_N, kOf(id) + 2);
+    return `<span class="wv-ev${ani('band:' + fk + id, 'draw')}" data-t="${id}" style="left:calc(${(a / WAVE_N).toFixed(4)} * (100% + 2px) - 3px);width:calc(${((b - a) / WAVE_N).toFixed(4)} * (100% + 2px) + 4px)"></span>`; }).join('');
+  const now = S.playing ? atTurn(S.pos).id : '';
+  const wcls = `${ani('wvgrow', 'grow')}${relTurns.size ? ani('wv:' + fk, 'ping') : ''}${S.playing ? ' playing' : ''}${!S.playing && !S.pos ? ' idle' : ''}`;
+  const turns = T.map(t => { const p = PEOPLE[t.who];
+    return `<div class="turn ${relTurns.has(t.id)?'rel':''} ${t.id===now?'now':''}" id="turn-${t.id}">
+      <button class="ts" data-act="seek" data-t="${t.id}" aria-label="Play from ${t.ts}">${t.ts}</button>
+      <div><div class="who">${p.name.split(' ')[0]}<small>${p.role}</small><span class="eq now-eq" aria-hidden="true"><i></i><i></i><i></i></span>${relTurns.has(t.id) && label ? `<span class="evtag${ani('tag:'+fk+t.id,'pop')}">${esc(label)}</span>` : ''}</div><p>${turnHtml(t, act)}</p></div></div>`; }).join('');
+  const rfpOn = act.includes('rfp');
+  const doc = `<div class="docview">
+      <div class="docfile"><span class="ic">PDF</span><div><b>Halden_RFP_v2.pdf</b><small>Shared by Tom Becker · page 3 of 14</small></div></div>
+      <div class="docpage" id="doc-rfp"><h4>2. Scope and licensing${rfpOn && label ? `<span class="evtag${ani('tag:'+fk+'rfp','pop')}" style="font-family:var(--sans)">${esc(label)}</span>`:''}</h4>
+        <p>2.0 The supplier will provide dispatch planning for Halden’s Leeds, Doncaster and Hull depots.</p>
+        <p class="clause">2.1 Licences: the solution must support <mark class="ev${rfpOn ? ' on' + ani('mk:'+fk+':rfp','draw') : ''}" data-act="ev" data-span="rfp">85 named users</mark> (dispatch supervisors and depot leads) at launch, with the option to expand.</p>
+        <p>2.2 Single sign-on through Halden’s identity provider is required for all users.</p></div></div>`;
+  const h = HELD.find(x => x.id === S.focus);
+  const sfOnly = h && S.focusSide === 'crm' && !h.crm.ev;
+  const body = sfOnly
+    ? `<div class="sfnote"><span class="sfdot">SF</span><div><b style="color:var(--fg)">${esc(h.crm.v)}</b> is the value in Salesforce. ${esc(h.crm.note)}. Nothing in the call or documents supports keeping it, so Airspeed is asking.</div></div>`
+    : S.evTab === 'docs' ? doc : turns;
+  return `<aside class="evidence ${act.length?'focused':''} ${S.sheet?'sheet':''} ${S.playing?'playing':''}${ani('evp','evin')}" aria-label="Evidence from the call" data-tour="evidence">
+    <div class="player" data-tour="player">
+      <button class="play ${S.playing?'on':''}" data-act="play" aria-label="${S.playing?'Pause':'Play'} recording">${S.playing?I.pause:I.play}</button>
+      <div class="wave${wcls}" data-act="scrub" data-hi="${hi}" role="slider" tabindex="0" aria-label="Recording position" aria-valuemin="0" aria-valuemax="${DURATION}" aria-valuenow="${S.pos}" aria-valuetext="${mm(S.pos)}" style="--p:${p.toFixed(4)}">
+        ${bands}<div class="wv-l base">${bars}</div><div class="wv-l done" aria-hidden="true">${bars}</div><span class="wv-head" aria-hidden="true"><i></i></span></div>
+      <span class="ptime mono">${mm(S.pos)}</span>
+      ${S.sheet ? `<button class="btn sm" data-act="sheet-close" aria-label="Close transcript">${I.x}</button>` : ''}
+    </div>
+    <div class="evfocus ${label?'':'idle'}" aria-live="polite" data-tour="evbar" ${label?'':'hidden'}>${label
+      ? `${I.spark}<span class="lbl">Evidence for <b>${esc(label)}</b></span><button class="link" data-act="clear-focus" style="font-size:12.5px">Show all</button>`
+      : ''}</div>
+    <div class="etabs" role="tablist">
+      <button role="tab" aria-selected="${S.evTab!=='docs'}" class="${S.evTab!=='docs'?'on':''}" data-act="evtab" data-v="transcript">Transcript</button>
+      <button role="tab" aria-selected="${S.evTab==='docs'}" class="${S.evTab==='docs'?'on':''}" data-act="evtab" data-v="docs">RFP · p.3</button>
+    </div>
+    <div class="escroll" id="escroll">${body}</div>
+  </aside>`;
+}
+
+function inlineEv(ids){
+  const parts = (ids || []).map(k => { const sp = SPANS[k];
+    if (sp.doc) return `<div><span class="muted">RFP p.3 ·</span> “…must support <mark>85 named users</mark>…”</div>`;
+    const t = tById(sp.t); const txt = esc(t.text).replace(esc(sp.text), `<mark>${esc(sp.text)}</mark>`);
+    return `<div><span class="muted mono" style="font-size:12px">${t.ts} ${PEOPLE[t.who].name.split(' ')[0]} ·</span> ${txt}</div>`; }).join('');
+  return parts ? `<div class="inline-ev">${parts}<button class="link" data-act="open-sheet" style="font-size:12.5px;margin-top:4px">Open transcript</button></div>` : '';
+}
+
+/* ---- step 1: decide ---- */
+function decideStep(){
+  if (S.cur >= HELD.length) S.cur = HELD.length - 1;
+  const h = HELD[S.cur];
+  const d = S.held[h.id];
+  const choice = side => {
+    const o = h[side]; const sel = d && d.c === side;
+    return `<div class="choice ${sel?'sel'+ani('sel:'+h.id+side,'just'):''}" role="button" tabindex="0" data-act="pick" data-id="${h.id}" data-v="${side}" aria-pressed="${!!sel}" data-tour="${side==='crm'?'keep':'change'}">
+      ${sel ? `<span class="picked${ani('pk:'+h.id+side,'pop')}">${I.tick}</span>` : '<span class="ring"></span>'}
+      <span class="lab">${side==='crm' ? '<b>Keep</b> · in Salesforce' : '<b>Change to</b> · from the call'}</span>
+      <span class="v">${esc(o.v)}</span>
+      ${o.quote ? `<q>${esc(o.quote)}</q>` : `<span class="note">${esc(o.note)}</span>`}
+      ${o.ev ? `<span>${chips(o.ev)}</span>` : ''}
+    </div>`; };
+  const custom = S.customOpen
+    ? `<div class="other open${ani('oth-open'+h.id,'fade')}" data-tour="other"><label class="sr" for="custom">${h.other} for ${h.field}</label>
+        <input id="custom" value="${esc(S.customVal)}" placeholder="${h.ph}" autocomplete="off">
+        <button class="btn sm pri" data-act="save-custom">Use</button><button class="xbtn" data-act="cancel-custom" aria-label="Cancel">${I.x}</button></div>`
+    : d && d.c === 'custom'
+    ? `<div class="other sel" role="button" tabindex="0" data-act="open-custom" data-tour="other"><span class="pk${ani('pk-c'+h.id+d.v,'pop')}">${I.tick}</span><span class="muted">Change to</span><b>${esc(d.v)}</b><span class="link" style="margin-left:auto;font-size:13px">Edit</span></div>`
+    : `<button class="other" data-act="open-custom" data-tour="other">${I.plus}${h.other}…</button>`;
+  return `<div class="stage-head${ani('sh1')}"><h2>Three things need you</h2></div>
+    <article class="focuscard${ani('card:'+h.id, S.dir === -1 ? 'enter' : 'slide')}" aria-label="${h.field}" data-tour="card">
+      <div class="fc-top"><span class="eyebrow">Decision ${S.cur+1} of 3</span><span class="pips" aria-hidden="true">${HELD.map((x,i) => `<i class="${S.held[x.id]?'on'+ani('pip:'+x.id,'fill'):''} ${i===S.cur?'cur'+(S.held[x.id]?'':ani('pipc:'+x.id+S.cur,'cg')):''}"></i>`).join('')}</span></div>
+      <div class="fc-title" data-tour="title"><h3>${h.field}</h3></div>
+      <p class="fc-why" data-tour="why"><span class="wt ${h.tag[0]}"><i aria-hidden="true"></i>${h.tag[1]}.</span> ${h.why}</p>
+      <div class="choices" data-tour="choices">${choice('crm')}${choice('call')}${custom}</div>
+      ${inlineEv(S.focusSide === 'crm' ? h.crm.ev : h.call.ev)}
+      ${h.tip ? `<div class="ai-note" data-tour="tip"><span class="ic">${I.spark}</span><span>${h.tip}</span></div>` : ''}
+      ${h.impact ? `<div class="ai-note impact" data-tour="impact"><span class="ic">${I.warn}</span><span>${h.impact}</span></div>` : ''}
+    </article>
+    ${actionBar(S.cur > 0 ? `<button class="btn" data-act="prev">Back</button>` : '', 'Nothing sent yet',
+      d ? `<button class="btn pri" data-act="next">${S.cur < 2 && heldLeft() ? 'Next' : 'Continue'}${I.arrow}</button>` : `<button class="btn" data-act="next">Skip</button>`)}`;
+}
+
+/* ---- step 2: check ---- */
+function checkStep(){
+  const card = (r, i) => {
+    const st = S.checked[r.id]; const cur = S.focus === r.id; const editing = S.editing === r.id;
+    return `<article class="ccard ${cur?'cur':''}" data-act="focus" data-id="${r.id}" ${i===0?'data-tour="check-card"':''}>
+      <div class="row1"><span class="fname">${r.field}</span>${st ? `<span class="done-line${ani('dl'+r.id+st,'pop')}">${I.tick}${st==='edited'?'Edited by you':st==='removed'?'Removed':'Looks right'}</span>` : `<span class="eyebrow">Inferred</span>`}</div>
+      ${editing ? `<div class="editbox"><label class="sr" for="edit-${r.id}">Edit ${r.field}</label><input id="edit-${r.id}" value="${esc(valOf(r))}"><button class="btn sm pri" data-act="save-edit" data-id="${r.id}">Save</button><button class="btn sm" data-act="cancel-edit">Cancel</button></div>`
+        : `<div class="val" style="${st==='removed'?'text-decoration:line-through;color:var(--faint)':''}">${esc(valOf(r))}</div>`}
+      <p class="reason">${r.why} ${chips(r.ev)}</p>
+      ${cur ? inlineEv(r.ev) : ''}
+      ${editing ? '' : st ? `<div class="acts"><button class="link" data-act="uncheck" data-id="${r.id}" style="font-size:13px">Undo</button></div>` : `<div class="acts"><button class="btn sm pri" data-act="ok" data-id="${r.id}">Looks right</button><button class="btn sm" data-act="edit" data-id="${r.id}">Edit</button><button class="btn sm ghost" data-act="remove" data-id="${r.id}">Remove</button></div>`}
+    </article>`; };
+  const conf = CONFIDENT.map(r => { const u = S.undone[r.id];
+    return `<div class="r ${u?'off':''}"><span class="f">${r.field}</span><span class="v">${esc(r.v)} ${chips(r.ev)}</span><button class="link" style="font-size:12.5px" data-act="${u?'redo':'undo-auto'}" data-id="${r.id}">${u?'Put back':'Undo'}</button></div>`; }).join('');
+  const b = S.budget;
+  return `<div class="stage-head${ani('sh2','slide')}"><h2>${inferredLeft() ? `Check ${inferredLeft()} inferred ${inferredLeft()===1?'value':'values'}` : 'Everything checked'}</h2>
+      <p>Pieced together rather than said outright. They’re already in Salesforce, so this step is optional.</p></div>
+    <div style="display:grid;gap:10px" class="${ani('cards2','stagger')}">${INFERRED.map(card).join('')}</div>
+    <details class="fold" data-tour="fold-confident"><summary>${I.chev}<span class="tick">${I.tick}</span><b>3 values said outright on the call</b><span class="muted" style="font-size:13px">Written at 10:36</span></summary>
+      <div class="mini">${conf}</div></details>
+    <details class="fold" data-tour="fold-left"><summary>${I.chev}<span class="tick ${b?'':'off'}">${b?I.tick:''}</span><b>1 value left out</b><span class="muted" style="font-size:13px">Not clear enough</span></summary>
+      <div class="mini"><div class="r"><span class="f">${NOTWRITTEN.field}</span><span class="v">${esc(NOTWRITTEN.v)}. <span class="muted">${NOTWRITTEN.why}</span> ${chips(NOTWRITTEN.ev)}</span>
+        <button class="${b?'link':'btn sm'}" data-act="${b?'unbudget':'budget'}">${b?'Undo':'Add anyway'}</button></div></div></details>
+    ${actionBar(`<button class="btn" data-act="go" data-v="1">Back</button>`, `${rollNum('chk', 2 - inferredLeft())} of 2 checked · optional`, `<button class="btn pri" data-act="go" data-v="3">Review changes${I.arrow}</button>`)}`;
+}
+
+/* ---- step 3: send to CRM ---- */
+function oppRows(){
+  return HELD.map(h => {
+    const d = S.held[h.id];
+    if (h.id === 'stage' && S.keepStage) return {h, kind:'kept', note:'Left as Discovery after Salesforce’s rule'};
+    if (!d) return {h, kind:'skipped'};
+    if (heldChanged(h)) return {h, kind:'send'};
+    return {h, kind:'kept'};
+  });
+}
+function counts(){
+  let opp = oppRows().filter(r => r.kind === 'send').length + (S.fixComp?1:0) + (S.budget?1:0);
+  INFERRED.forEach(r => { if (S.checked[r.id] === 'edited' || S.checked[r.id] === 'removed') opp++; });
+  const con = (S.ruth.on?1:0) + (S.priya?1:0);
+  const task = TASKS.filter(t => S.tasks[t.id]).length;
+  return {opp, con, task, all: opp + con + task};
+}
+function recState(key){
+  const p = S.prog[key];
+  if (p === 'sending') return `<span class="rec-state muted fade"><span class="spin"></span>Sending…</span>`;
+  if (p === 'done') return `<span class="rec-state${ani('rs'+key+'d','pop')}" style="color:var(--good)">${I.tick} Sent</span>`;
+  if (p === 'error') return `<span class="rec-state${ani('rs'+key+'e','pop')}" style="color:var(--bad)">${I.warn} Rejected</span>`;
+  return '';
+}
+function code(api){ return S.codes ? `<code>${api}</code>` : ''; }
+function tog(act, on, label, id){ return `<button class="toggle${flipped('tg:'+act+(id||''), on)}" role="switch" aria-checked="${on}" aria-label="${label}" data-act="${act}" ${id?`data-id="${id}"`:''}></button>`; }
+function sendStep(){
+  const rows = oppRows();
+  const toSend = rows.filter(r => r.kind === 'send');
+  const syncedRows = [...CONFIDENT.filter(r => !S.undone[r.id]), ...INFERRED.filter(r => S.checked[r.id] !== 'removed' && S.checked[r.id] !== 'edited')];
+  const opp = `<section class="record" aria-label="Opportunity" data-tour="record-opp">
+    <div class="rec-head"><span class="ico opp">OPP</span><div class="t"><b>Halden Freight – Platform 2027</b><small>Opportunity · owner Stephanie</small></div>${recState('opp')}</div>
+    <div class="diff">
+      ${toSend.map(r => `<div class="drow" data-act="focus" data-id="${r.h.id}" data-side="call"><div class="f"><b>${r.h.field}</b></div>
+        <div class="ch"><span class="old">${esc(r.h.crm.v)}</span><span class="arrow">→</span><span class="new">${esc(heldVal(r.h))}</span>${S.held[r.h.id].c==='custom'?'<span class="muted" style="font-size:12.5px">your value</span>':chips(r.h.call.ev)}</div>
+        ${r.h.impact && heldVal(r.h)==='Evaluation' ? `<div class="impact" data-tour="impact">${I.warn}Forecast: Pipeline → Best case</div>`:''}</div>`).join('')}
+      ${S.fixComp ? `<div class="drow${ani('fixrow')}"><div class="f"><b>Primary competitor</b></div><div class="ch"><span class="old">Empty</span><span class="arrow">→</span><span class="new">Routewise</span>${chips(['s5'])}</div></div>` : ''}
+      ${S.budget ? `<div class="drow"><div class="f"><b>Budget</b></div><div class="ch"><span class="old">Empty</span><span class="arrow">→</span><span class="new">${esc(NOTWRITTEN.v)}</span></div></div>` : ''}
+      ${INFERRED.filter(r => S.checked[r.id] === 'edited' || S.checked[r.id] === 'removed').map(r => `<div class="drow"><div class="f"><b>${r.field}</b></div><div class="ch"><span class="old">${esc(r.v)}</span><span class="arrow">→</span><span class="new">${S.checked[r.id]==='removed'?'Empty':esc(valOf(r))}</span></div></div>`).join('')}
+      ${toSend.length || S.fixComp || S.budget ? '' : `<div class="drow"><div class="ch muted">No field changes from your decisions.</div></div>`}
+    </div>
+    <details class="fold" style="border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none"><summary>${I.chev}<span class="tick">${I.tick}</span><b>${syncedRows.length} fields already written at 10:36</b></summary>
+      <div class="mini">${syncedRows.map(r => `<div class="r"><span class="f">${r.field}</span><span class="v">${esc(valOf(r))}</span><span class="chip good">In Salesforce</span></div>`).join('')}</div></details>
+  </section>`;
+  const ruth = S.ruth;
+  const contacts = `<section class="record" aria-label="Contacts" data-tour="contacts">
+    <div class="rec-head"><span class="ico con">CON</span><div class="t"><b>Contacts</b><small>Halden Freight account</small></div>${recState('con')}</div>
+    <div class="diff">
+      <div class="drow" data-act="focus" data-id="ruth"><div class="f"><b>Ruth</b></div>
+        <div class="ch"><span>New contact · Finance · <b>Economic buyer</b></span>${chips(['s8'])}</div>
+        ${tog('ruth-toggle', ruth.on, 'Create contact for Ruth')}
+        ${ruth.on ? `<div class="con-extra${ani('ruthx','fade')}" data-tour="ruth-input"><label for="ruth-last" class="muted" style="font-size:12.5px">Surname</label><input id="ruth-last" value="${esc(ruth.last)}" placeholder="Required by Salesforce" autocomplete="off">${ruth.last.trim() ? '' : '<span class="req">Salesforce needs a surname. Only “Ruth” was said.</span>'}</div>` : `<div class="con-extra"><span class="muted" style="font-size:12.5px">Off until you know her surname.</span></div>`}
+      </div>
+      <div class="drow" data-act="focus" data-id="priya"><div class="f"><b>Priya Nair</b></div>
+        <div class="ch"><span>Role on this deal: <b>Technical evaluator</b></span>${chips(['s2','s11'])}</div>
+        ${tog('priya-toggle', S.priya, 'Add Priya Nair as technical evaluator')}</div>
+    </div></section>`;
+  const tasks = `<section class="record" aria-label="Tasks" data-tour="tasks">
+    <div class="rec-head"><span class="ico task">TSK</span><div class="t"><b>Follow-up tasks</b><small>Assigned to you</small></div>${recState('task')}</div>
+    <div class="diff">${TASKS.map(t => `<div class="drow" data-act="focus" data-id="${t.id}"><div class="f"><b>${t.due}</b></div>
+      <div class="ch"><span style="${S.tasks[t.id]?'':'color:var(--faint);text-decoration:line-through'}">${t.title}</span>${chips(t.ev)}</div>
+      ${tog('task-toggle', S.tasks[t.id], 'Create task: '+t.title, t.id)}</div>`).join('')}</div></section>`;
+  const c = counts(); const n = c.all;
+  const blocked = ruth.on && !ruth.last.trim();
+  const err = S.send === 'error' ? `<div class="errbox${ani('err')}" role="alert" data-tour="errbox"><h3>${I.warn}Salesforce rejected the Stage change</h3>
+      <p>Your org’s rule <code>Require_Competitor_At_Evaluation</code> says a deal can’t move to Evaluation without a Primary competitor. Nothing was changed.</p>
+      <p class="muted">Priya mentioned Routewise at 09:30 ${chips(['s5'])}, so Airspeed can fill it in.</p>
+      <div class="acts" data-tour="fixes"><button class="btn sm pri" data-act="fix-comp">Add Routewise as competitor and retry</button><button class="btn sm" data-act="keep-stage">Leave Stage as Discovery</button></div></div>` : '';
+  const what = [c.opp?'opportunity':'', c.con?'contacts':'', c.task?'tasks':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1') || 'nothing';
+  return `<div class="stage-head${ani('sh3','slide')}"><h2>Send to Salesforce</h2><p>Nothing here has been sent yet. Every change can be undone for 24 hours.</p></div>
+    ${err}
+    <div style="display:grid;gap:12px" class="${ani('recs','stagger')}">${opp}${contacts}${tasks}</div>
+    <div class="sendbar" data-tour="sendbar"><span class="sum"><span class="${ani('sum:'+(S.send==='sending'?'s':blocked?'b':'n'),'fade')}">${S.send==='sending' ? 'Sending to Salesforce…' : blocked ? '<b>Add Ruth’s surname</b> or turn that contact off.' : `<b>${rollNum('send', n)} ${n===1?'change':'changes'}</b> to ${what}`}</span></span>
+      <span style="display:flex;gap:8px"><button class="btn" data-act="go" data-v="2" ${S.send==='sending'?'disabled':''}>Back</button>
+      <button class="btn pri" data-act="send" ${S.send==='sending'||blocked||!n?'disabled':''}>${S.send==='sending'?'<span class="spin"></span>Sending':S.send==='error'?'Send again':'Send to Salesforce'}</button></span></div>`;
+}
+
+/* ---- step 4: done ---- */
+function doneStep(){
+  const live = S.receipt.filter(r => !S.rundone[r.id]).length;
+  return `<section class="receipt${ani('rcpt')}" data-tour="receipt">
+      <div class="rc-hero"><span class="bigtick${ani('bt','draw')}">${I.bigtick}</span><div><h2>Salesforce matches this call</h2><p>${rollNum('live', live)} ${live===1?'change':'changes'} sent at ${S.sentAt}. You can undo any of them until ${S.sentAt} tomorrow.</p></div></div>
+      <div class="rlog${ani('rlog','stagger')}" data-tour="undo">${S.receipt.map(r => { const u = S.rundone[r.id];
+        return `<div class="rl ${u?'undone'+ani('rlu:'+r.id,'strike'):''}"><span class="t mono">${S.sentAt}</span><span class="w"><b>${r.what}</b> <span class="muted">${r.detail}</span></span>
+        <button class="link${ani('rlb:'+r.id+(u?1:0),'fade')}" style="font-size:12.5px" data-act="${u?'r-redo':'r-undo'}" data-id="${r.id}">${u?'Send again':'Undo'}</button></div>`; }).join('')}</div>
+    </section>
+    <div class="stage-head" style="margin-top:8px"><h2 style="font-size:24px">Follow up</h2></div>
+    <div class="nexts${ani('nexts','stagger')}" data-tour="nexts">
+      <button class="nx" data-act="drawer" data-v="email"><span class="ag">Drafted</span><b>Send the recap email</b><span>Written from the call. You edit and send it yourself.</span></button>
+      <button class="nx" data-act="drawer" data-v="notes"><span class="ag">Ready</span><b>Read the call notes</b><span>Summary, what you learned and risks to watch.</span></button>
+    </div>`;
+}
+
+function txOpen(){ return S.tx != null ? S.tx : S.step <= 2; }
+function reviewView(){
+  const body = S.step === 1 ? decideStep() : S.step === 2 ? checkStep() : S.step === 3 ? sendStep() : doneStep();
+  const open = txOpen(); const nar = narrow();
+  const head = `<span class="vdiv" aria-hidden="true"></span><button class="back" data-act="list" aria-label="Back to today">${I.back}</button>
+    <div class="ttl"><h1>Halden Freight · Discovery call 2</h1><div class="meta">Today 10:00 · 34 min · Tom Becker, Priya Nair</div></div><span class="sp"></span>
+    <div class="hactions" data-tour="hactions"><button class="hbtn tx" data-act="tx" aria-pressed="${nar ? !!S.sheet : open}" aria-label="${open && !nar ? 'Hide' : 'Show'} transcript">${I.panel}<span>Transcript</span></button><button class="hbtn notes-btn" data-act="drawer" data-v="notes" data-tour="notesbtn">${I.notes}<span>Call notes</span></button></div>`;
+  return `${appbar(head, 'rv')}
+  <div class="grid ${open ? '' : 'solo'}">${open || nar ? evidencePanel() : ''}<main class="stage" id="stage"><div class="stage-top">${stepper()}</div>${body}</main></div>`;
+}
+
+function drawerHtml(){
+  if (!S.drawer) return '';
+  let title, content;
+  if (S.drawer === 'notes') {
+    title = 'Call notes';
+    content = `<div class="card" data-tour="dsummary"><span class="eyebrow">Summary</span><p>Tom and Priya want the depot managers to see a demo before going further ${chips(['s7'])}. The close date may slip to the end of Q1 because anything over £100k needs CFO sign-off ${chips(['s8','s9'])}. IT needs the security questionnaire and SSO details first ${chips(['s11'])}.</p></div>
+      <div class="card"><span class="eyebrow">What we learned</span><ul><li>Each depot spends about 3 hours a day on the dispatch plan ${chips(['s3'])}</li><li>About 120 dispatchers, but the RFP licenses 85 named users ${chips(['s4','rfp'])}</li><li>Routewise is on trial at the Leeds depot ${chips(['s5'])}</li></ul></div>
+      <div class="card" data-tour="drisks"><span class="eyebrow">Risks to watch</span><ul><li>Routewise is already in one depot. Ask how the trial is going in the demo.</li><li>CFO review adds time. Find out when Ruth’s next approval meeting is.</li></ul></div>`;
+  } else if (S.drawer === 'email') {
+    title = 'Recap email';
+    content = `<div class="card email"><div class="hdr"><div><span>To</span><span>Tom Becker, Priya Nair</span></div><div><span>Subject</span><span>Next steps: demo on Thu 10 Dec and security review</span></div></div>
+      <div class="ebody" contenteditable="true" aria-label="Email draft" data-tour="ebody"><p>Hi Tom, hi Priya,</p><p>Thanks for the time today. A quick recap so we’re working from the same plan:</p>
+      <ul><li>Demo for your three depot managers on Thursday 10 December at 2pm.</li><li>I’ll send our security questionnaire to Priya by Friday 4 December.</li><li>Priya, we’ll look out for your SSO requirements doc.</li></ul>
+      <p>One thing to check: the RFP lists 85 named users, and today we talked about roughly 120 dispatchers. Could you confirm who will need access, so the proposal matches?</p><p>Best,<br>Stephanie</p></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center" data-tour="esend"><small class="muted">Never sent automatically.</small><span style="display:flex;gap:8px"><button class="btn sm cpy" data-act="copy"><span class="cp-in">Copy</span></button><button class="btn sm pri" data-act="stub">Open in Gmail</button></span></div></div>`;
+  } else {
+    title = 'The same decisions in Slack';
+    content = `<div class="slack" data-tour="slack"><div><b>Airspeed</b> <span class="muted mono" style="font-size:12px">10:36</span></div>
+      <p style="margin:0">Your call with <b>Halden Freight</b> is in Salesforce. 5 values written, ${heldLeft()||'no'} ${heldLeft()===1?'decision':'decisions'} left:</p>
+      ${HELD.map(h => S.held[h.id] ? `<div class="sl-item"><span class="done-line">${I.tick}${S.held[h.id].c==='crm'?'Keep '+esc(h.crm.v):h.field+' → '+esc(heldVal(h))}</span></div>` :
+        `<div class="sl-item"><div><b>${h.field}</b>: ${esc(h.crm.v)} in Salesforce, ${esc(h.call.v)} on the call.</div><div class="sl-btns"><button class="sl-btn" data-act="pick" data-id="${h.id}" data-v="crm">Keep ${esc(h.crm.v)}</button><button class="sl-btn pri" data-act="pick" data-id="${h.id}" data-v="call">Use ${esc(h.call.v)}</button></div></div>`).join('')}
+      <p class="muted" style="margin:0;font-size:12.5px" data-tour="slnote">Choices here appear in Airspeed too. Sending still happens in the app, where every change is visible.</p></div>`;
+  }
+  return `<div class="scrim" data-act="close-drawer"><div class="drawer" role="dialog" aria-modal="true" aria-label="${title}" data-stop="1"><header><h2>${title}</h2><button class="btn sm" data-act="close-drawer" aria-label="Close">${I.x}</button></header>${content}</div></div>`;
+}
+
+/* ======================= illustrated transient states ======================= */
+const fx = document.getElementById('fx');
+const fxTimers = [];
+const later = (fn, ms) => fxTimers.push(setTimeout(fn, reduced() ? Math.min(ms, 300) : ms));
+function clearFx(){ fxTimers.forEach(clearTimeout); fxTimers.length = 0; clearInterval(FX && FX.ctr); FX = null; fx.innerHTML = ''; }
+function fxFoot(hold){ return `<div class="tc-foot" data-tour="fxfoot"><span>${hold ? 'Paused' : ''}</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-act="fx-replay">Replay</button><button class="btn sm ${hold?'pri':''}" data-act="fx-skip">${hold ? 'Continue' : 'Skip'}</button></span></div>`; }
+
+/* opening a call: a cassette whose reels turn while one status line reports progress */
+const CASSETTE = `<svg class="cas" viewBox="0 0 240 150" role="img" aria-label="A cassette with turning reels">
+  <rect class="c-body" x="20" y="12" width="200" height="126" rx="10"/>
+  <rect class="c-label" x="36" y="26" width="168" height="30" rx="4"/>
+  <text class="c-text" x="120" y="44.5" text-anchor="middle">HALDEN FREIGHT · CALL 2</text>
+  <rect class="c-win" x="66" y="68" width="108" height="40" rx="20"/>
+  <circle class="c-pack pL" cx="90" cy="88" r="16"/>
+  <circle class="c-pack pR" cx="150" cy="88" r="16"/>
+  ${[90,150].map(x => `<g class="c-hub"><circle cx="${x}" cy="88" r="7"/><path d="M${x} 85v-3M${x-2.6} 89.5l-2.6 1.5M${x+2.6} 89.5l2.6 1.5"/></g>`).join('')}
+  <path class="c-foot" d="M60 138l9-18h102l9 18"/>
+</svg>`;
+const LOAD_STEPS = [['Loading the recording','34 min'], ['Transcribing','14 turns · 3 speakers'], ['Matching to Salesforce','Platform 2027'], ['Writing what was clearly said','5 written · 3 need you']];
+function startLoad(hold){
+  clearFx(); setPlaying(false, true);
+  FX = {kind:'load', hold:!!hold, done:false};
+  fx.innerHTML = `<div class="veil" role="status" aria-label="Opening the call"><div class="tcard ld">
+    <div class="tc-head"><div><b>Opening the call</b><br><small>Halden Freight · Discovery call 2</small></div></div>
+    <div class="tc-art ld-art" data-tour="deck">${CASSETTE}</div>
+    <div class="ld-status" data-tour="fxsteps"><div class="ld-txt" id="ldtxt"></div><span class="ld-n mono" id="ldn"></span></div>
+    <div class="ld-bar" aria-hidden="true"><i id="ldbar"></i></div>
+    ${fxFoot(FX.hold)}</div></div>`;
+  render();
+  const cas = fx.querySelector('.cas');
+  const set = i => {
+    const t = fx.querySelector('#ldtxt'); if (!t) return;
+    t.innerHTML = `<b>${LOAD_STEPS[i][0]}</b><small>${LOAD_STEPS[i][1]}</small>`;
+    t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');
+    fx.querySelector('#ldn').textContent = `${i + 1} / ${LOAD_STEPS.length}`;
+    fx.querySelector('#ldbar').style.transform = `scaleX(${(i + 1) / LOAD_STEPS.length})`;
+  };
+  set(0);
+  requestAnimationFrame(() => cas.classList.add('go'));
+  later(() => { cas.classList.add('run'); set(1); }, 700);
+  later(() => set(2), 1500);
+  later(() => set(3), 2300);
+  later(() => { if (!FX) return; FX.done = true; fx.querySelector('.ld').classList.add('fin'); if (!FX.hold) later(endLoad, 700); else fx.querySelector('.tc-foot').outerHTML = fxFoot(true); }, 3000);
+}
+function endLoad(){
+  const v = fx.querySelector('.veil'); if (v) v.classList.add('out');
+  S.view = 'review'; if (S.send !== 'done' && S.step === 1) setFocus(HELD[S.cur] ? HELD[S.cur].id : null, 'call');
+  later(() => { clearFx(); render(); }, 260);
+  render(); window.scrollTo(0, 0);
+}
+
+/* sending: records travel to the Salesforce cloud one at a time, then the card resolves to a tick */
+const CLOUD_PATH = 'M24 56C13 56 6 48 8.5 39 3 33 6 22 15.5 21.5 17 12 27 6.5 36 11 41 3.5 54 3 59 12 68 6 80 11 80.5 21 89 24 91 34 86 41 89.5 49 83 57 73 55.5 69 62 58 63 52 57.5 46 63 33 62 30 56.5 28.5 57 26 56.5 24 56Z';
+const CLOUD = `<svg viewBox="0 0 92 64" aria-hidden="true"><path class="cl" d="${CLOUD_PATH}"/><text class="wm" x="46" y="37" text-anchor="middle">salesforce</text></svg>`;
+const CLOUDMINI = `<svg viewBox="0 0 92 64" aria-hidden="true"><path fill="#00a1e0" d="${CLOUD_PATH}"/></svg>`;
+function startSend(hold, forceOk){
+  clearFx(); setPlaying(false, true);
+  const c = counts();
+  const stageMove = heldChanged(HELD[2]) && !S.keepStage;
+  const willFail = !forceOk && simError && stageMove && !S.fixComp;
+  FX = {kind:'send', hold:!!hold, done:false, forceOk:!!forceOk};
+  S.send = 'sending'; S.prog = {}; S.toast = null;
+  const recs = [['opp','OPP','Opportunity', c.opp], ['con','CON','Contacts', c.con], ['task','TSK','Tasks', c.task]].filter(r => r[3] > 0);
+  fx.innerHTML = `<div class="veil" role="status" aria-label="Sending to Salesforce"><div class="tcard">
+    <div class="tc-head"><div><b>Sending to Salesforce</b><br><small>Halden Freight – Platform 2027</small></div><span class="tc-count" id="fxcount">0 of ${c.all}</span></div>
+    <div class="tc-art sf-art" id="sfart"><div class="flow">
+      <div class="recs" data-tour="srecords">${recs.map(r => `<div class="rec idle" data-r="${r[0]}"><span class="ico ${r[0]}">${r[1]}</span><span class="rn">${r[2]}</span><span class="n">${r[3]}</span></div>`).join('')}</div>
+      <div class="track" id="track"><span class="pkt"></span><span class="pkt"></span><span class="pkt"></span></div>
+      <div class="cloud" id="cloud" data-tour="scloud">${CLOUD}</div>
+    </div>
+    <div class="sf-fin"><span class="fin-tick">${I.bigtick}</span><span class="fin-line">${CLOUDMINI}Sent to Salesforce</span></div></div>
+    ${fxFoot(FX.hold)}</div></div>`;
+  render();
+  const track = fx.querySelector('#track'), cloud = fx.querySelector('#cloud'), cnt = fx.querySelector('#fxcount');
+  let written = 0, t = 250;
+  recs.forEach(r => {
+    if (t === Infinity) return;
+    const el = () => fx.querySelector(`.rec[data-r="${r[0]}"]`);
+    later(() => { if (!FX) return; el().className = 'rec now'; track.className = 'track run'; cloud.className = 'cloud recv'; S.prog[r[0]] = 'sending'; render(); }, t);
+    if (willFail && r[0] === 'opp') {
+      later(() => { if (!FX) return; track.className = 'track bounce'; cloud.className = 'cloud shake'; }, t + 700);
+      later(() => { if (!FX) return; el().className = 'rec err'; el().querySelector('.n').textContent = 'Rejected'; cloud.insertAdjacentHTML('beforeend', `<span class="badge err">${I.excl}</span>`); S.send = 'error'; S.prog = {opp:'error'}; FX.done = true; render(); }, t + 1300);
+      later(() => { if (!FX || FX.hold) return; const v = fx.querySelector('.veil'); if (v) v.classList.add('out'); later(() => { clearFx(); render(); const eb = document.querySelector('.errbox'); if (eb) eb.scrollIntoView({block:'center', behavior: reduced() ? 'auto' : 'smooth'}); }, 280); }, t + 2300);
+      t = Infinity; return;
+    }
+    later(() => { if (!FX) return; written += r[3]; el().className = 'rec ok'; el().querySelector('.n').textContent = '✓ ' + r[3]; cnt.textContent = `${written} of ${c.all}`; S.prog[r[0]] = 'done'; render(); }, t + 900);
+    t += 1000;
+  });
+  if (t !== Infinity) {
+    later(() => { if (!FX) return; track.className = 'track'; cloud.className = 'cloud'; cnt.textContent = `${c.all} of ${c.all}`; fx.querySelector('#sfart').classList.add('fin'); finishSend(); FX.done = true; render(); }, t + 150);
+    later(() => { if (!FX || FX.hold) return; endSend(); }, t + 1650);
+  }
+}
+function endSend(){
+  const v = fx.querySelector('.veil'); if (v) v.classList.add('out');
+  later(() => { clearFx(); render(); if (window.scrollY > 160) window.scrollTo(0, 0); }, 280);
+}
+
+/* ======================= design notes per state ======================= */
+const R = (p, t) => ({p, t});
+const NOTES = {
+  'list': {name:'Inbox', line:'Inbox: calls that need a decision are listed first, with what changed since the last call.',
+    intro:'The rep lands on today’s calls. Only one needs a person, so it is lifted out with the reason. Calls that synced on their own are listed as done, so the automation is visible.',
+    tour:[{t:'needs', h:'The one call that needs you', b:'Open decisions are counted on the card, with a time estimate for the review.'},
+      {t:'changed', h:'What changed since the last call', b:'Three deltas instead of a summary: close date, a new stakeholder, a competitor.'},
+      {t:'done-today', h:'Synced calls, shown as done', b:'Calls with nothing to decide still appear, as already in Salesforce.'}],
+    decisions:[R('Zeigarnik effect','People remember unfinished tasks. One open count on the one unfinished call is enough; finished calls carry no badge.'),
+      R('Goal-gradient effect','People speed up as a goal feels close (Kivetz et al., 2006). “About 2 min” frames the review as short before it starts.'),
+      R('Progressive disclosure','The inbox shows what changed. Values, quotes and evidence wait until the call is opened.'),
+      R('Calibrated trust','“6 updates written, nothing to decide” shows the automation working, so people rely on it for the right reasons (Lee & See, 2004).')],
+    build:{states:['Needs you: one or more calls','All clear','Processing'],
+      rules:['A call is listed under Needs you only if it has a held field','Time estimate ≈ 40s per held field + 15s per inferred field','“Since the last call” lists at most three changes, held fields first'],
+      events:['<code>inbox_viewed {needs_count}</code>','<code>call_opened {call_id, held_count}</code>'],
+      accept:['Calls with no held fields never appear under Needs you','The greeting uses the viewer’s local time of day']}},
+  'list-done': {name:'Inbox · all clear', line:'Inbox after review: the call moves to Done today with the number of changes sent.',
+    intro:'The loop closes where it started. The featured card disappears and the reviewed call joins the list of synced calls.',
+    tour:[{t:'done-today', h:'Moved, not deleted', b:'The reviewed call sits at the top of Done today with the number of changes sent.'}],
+    decisions:[R('Closure','A visible end state (“All clear”) tells people the job is finished, so they stop checking.'),
+      R('Consistency','A reviewed call uses the same row as a call that synced on its own.')],
+    build:{states:['All clear'], rules:['Featured card hidden when no call has held fields'], events:['<code>inbox_cleared</code>'], accept:['Undone changes reduce the “changes sent” count']}},
+  'loading': {name:'Opening a call', line:'Opening a call: the recording is loaded, transcribed and matched to the Salesforce opportunity.',
+    intro:'Processing takes a few seconds. A cassette with turning reels shows the call being read, and one status line underneath says what is happening, with real numbers.',
+    tour:[{t:'deck', h:'One quiet illustration', b:'A cassette with two turning reels. The tape moves from one reel to the other as the work progresses. Nothing else moves.'},
+      {t:'fxsteps', h:'One line of status', b:'The line changes as each step finishes and shows its result, such as “14 turns · 3 speakers” or “5 written · 3 need you”. The bar fills in four steps.'},
+      {t:'fxfoot', h:'Skippable', b:'Skip goes straight to the review. Replay runs it again.'}],
+    decisions:[R('Visibility of system status','Nielsen’s heuristic 1. The status line tells the rep the system is working and what it is doing.'),
+      R('Labour illusion','People value a result more when they can see the work behind it (Buell & Norton, 2011). One line with real numbers is enough to show it.'),
+      R('Minimum display time','Vercel’s guidelines suggest loading states stay visible long enough to read, so no step flashes past.'),
+      R('Restraint','One moving element. Motion that explains the wait helps; motion that decorates it competes with the status line.')],
+    build:{states:['Loading','Transcribing','Matching','Writing','Ready'], rules:['The status line updates when each step completes, never on a timer','Skip always available','Reduced motion: reels stay still, status still updates'],
+      events:['<code>call_processing_viewed {ms}</code>','<code>call_processing_skipped</code>'], accept:['Steps update in order and never go backwards','Counts match the review that follows']}},
+  'decide': {name:'Decide · Close date', line:'Decide: one held field per card. Keep the Salesforce value or take the one from the call.',
+    intro:'Three fields need a person because they move the forecast or disagree with the CRM. Each gets its own card. Nothing moves to the next card until you say so.',
+    tour:[{t:'card', h:'One decision at a time', b:'The three held fields are shown one per card. The bars top right show progress.'},
+      {t:'title', h:'The field name reads first', b:'“Close date” is the largest text on the card and the only serif, so it reads first.'},
+      {t:'why', h:'Why it’s held, in the sentence', b:'The line under the title starts with the reason, “Moves the forecast”, as plain text. No badge competing with the title.'},
+      {t:'choices', h:'Two answers, same layout', b:'Keep and Change share one layout, so comparing is quick. Each answer carries its source.'},
+      {t:'mark', h:'Evidence highlighted in the transcript', b:'The transcript dims and the exact phrase behind the value is outlined and tagged.'},
+      {t:'player', h:'The call at a glance', b:'The outlined moment on the waveform is the evidence for this field. Click anywhere on it to jump there; the transcript scrolls to that line.'},
+      {t:'actionbar', h:'Fixed controls', b:'Back and Next stay in the same place. Picking only stages the choice.'}],
+    decisions:[R('Hick’s law','Decision time grows with the number of options (Hick, 1952). Each card offers two answers and a quiet third option, never a form.'),
+      R('Von Restorff effect','The item that differs is noticed first. The field name is the only serif on the card.'),
+      R('Recognition over recall','Nielsen’s heuristic 6. You compare two visible values with their quotes instead of remembering what was said.'),
+      R('Calibrated trust','Every suggestion shows its evidence, so people can rely on AI when it is right and catch it when it is not (Lee & See, 2004).'),
+      R('User control and freedom','Nielsen’s heuristic 3. No auto-advance; nothing is written until Send.'),
+      R('Fewer screens','There is no summary after the last decision. The Send step lists every change, so a recap screen would only repeat it.')],
+    build:{states:['Unpicked','Keep selected','Change selected','Another value: typing / saved','Skipped'],
+      rules:['Held fields: Close date and Stage always, plus any field where sources disagree','Picks are staged locally and sent together in step 3','Next reads “Skip” until a choice is made'],
+      events:['<code>held_field_viewed {field}</code>','<code>held_field_picked {field, choice, ms_to_pick}</code>','<code>evidence_opened {field, span}</code>'],
+      accept:['Picking never writes to Salesforce','On load the panel scrolls to and outlines the source phrase','Tab reaches each answer; Enter or Space selects']}},
+  'decide-seats': {name:'Decide · Seats', line:'Conflict: the call says 120 seats, the RFP says 85. Each option shows its source.',
+    intro:'When the call and a document disagree, both sides get their evidence and a short note explains the likely reason.',
+    tour:[{t:'why', h:'Why it’s held', b:'The sentence starts with the reason: the sources disagree. This field doesn’t move the forecast.'},
+      {t:'keep', h:'Keeping has a source too', b:'85 comes from the RFP, so the Keep side links to page 3.'},
+      {t:'tip', h:'The difference explained', b:'The note says why the numbers differ, and what does not change (the amount).'},
+      {t:'evidence', h:'One panel for all sources', b:'Transcript and RFP are tabs in the same panel.'}],
+    decisions:[R('Cognitive load','Explaining the discrepancy removes the hardest step: working out why two sources disagree.'),
+      R('Symmetry of evidence','Both answers get a source. Evidence on only the AI side would push people toward change (automation bias, Parasuraman & Riley, 1997).'),
+      R('Gestalt: common region','The note sits inside the card, under the answers it explains.')],
+    build:{states:['Conflict with document evidence','Conflict with no evidence for the CRM value'],
+      rules:['A conflict is any value where sources differ beyond formatting','Notes must say what does not change, when relevant'],
+      events:['<code>conflict_viewed {field, sources}</code>'],
+      accept:['Keep side shows a document source when the CRM value is backed by one','RFP p.3 switches the panel to the document and outlines the clause']}},
+  'decide-stage': {name:'Decide · Stage', line:'Stage change: the card shows the forecast impact before you choose.',
+    intro:'Stage feeds the forecast, so it always waits for the rep. The card states the impact up front.',
+    tour:[{t:'change', h:'Two sources', b:'Evaluation is suggested from two moments: the demo request and IT starting its security review.'},
+      {t:'impact', h:'Impact before the choice', b:'Choosing Evaluation moves the deal from Pipeline to Best case.'}],
+    decisions:[R('Feedforward','Showing what an action will do before it is taken (Djajadiningrat et al., 2002) avoids surprises in the forecast call.'),
+      R('Loss aversion','Forecast changes feel risky to reps (Kahneman & Tversky, 1979), so the impact is stated plainly, not hidden in a tooltip.'),
+      R('Error prevention','Nielsen’s heuristic 5. Stage never moves without a person.')],
+    build:{states:['Unpicked with impact note','Change selected'], rules:['Forecast map: Discovery → Pipeline, Evaluation → Best case','Impact note shows whenever a choice changes forecast category'],
+      events:['<code>forecast_impact_shown {from, to}</code>'], accept:['Impact note appears before any choice is made']}},
+  'decide-other': {name:'Decide · Custom value', line:'Custom value: type a value that neither source gave. It opens inline in the card.',
+    intro:'Sometimes neither answer is right. The third option covers that without competing with the two main answers.',
+    tour:[{t:'other', h:'Opens in place', b:'The dashed option turns into an input where it sits. No modal and no layout jump.'},
+      {t:'actionbar', h:'Staged like any pick', b:'A saved value goes to Salesforce marked “Your value”.'}],
+    decisions:[R('Choice overload','Two strong options plus a quiet third keeps the main decision simple (Iyengar & Lepper, 2000) and still covers the cases AI gets wrong.'),
+      R('Visual hierarchy','Dashed and muted until used, so it never competes with the two answers.'),
+      R('Labels that instruct','“Another date…” instead of “Other”. The label says what to type.')],
+    build:{states:['Collapsed','Typing','Saved: value + Edit'], rules:['Saved value has no evidence chip and is labelled “Your value”','Esc cancels, Enter saves'],
+      events:['<code>custom_value_entered {field}</code>'], accept:['Opening focuses the input','An empty value cannot be saved']}},
+  'check': {name:'Check · Inferred values', line:'Check: two inferred values to confirm, edit or remove. Values said outright are already written.',
+    intro:'Three levels of confidence, three treatments: said outright (written and folded), inferred (written, open for a look), unclear (left out). Checking is optional.',
+    tour:[{t:'check-card', h:'Inferred values', b:'These were pieced together, so they are open for a quick look. They are already in Salesforce.'},
+      {t:'mark', h:'Several sources at once', b:'Decision process comes from three moments. All three phrases are outlined.'},
+      {t:'fold-confident', h:'Said outright', b:'Written and folded. Undo is one click inside.'},
+      {t:'fold-left', h:'Left out', b:'Budget was ambiguous, so it was not written. You can add it anyway.'}],
+    decisions:[R('Progressive disclosure','Only uncertain values are open. Certain ones are one click away.'),
+      R('Categories over scores','Three plain levels instead of a confidence percentage. “73% confident” raises the question “is 73% good?”; “inferred” tells you what to do.'),
+      R('Optional review','Inferred values are already written. Airspeed has argued publicly that reps shouldn’t review every value, and this follows that.'),
+      R('Gestalt: similarity','Every evidence chip looks the same across the product, so “click to see the source” is learned once.')],
+    build:{states:['Open','Looks right','Edited','Removed (cleared on send)'],
+      rules:['Inferred: assembled from 2+ moments, or a role was guessed','Confident values autosync; Undo restores the earlier CRM value','Ambiguous values are never written'],
+      events:['<code>inferred_confirmed</code>','<code>inferred_edited</code>','<code>auto_value_undone {field}</code>'],
+      accept:['Remove shows a toast with Undo','Folds keep their open state']}},
+  'send': {name:'Send to Salesforce', line:'Review the Salesforce changes by record: opportunity, contacts and tasks.',
+    intro:'Every record this call touches, as a diff: old value struck through, new value highlighted, with the source for each change. Only rows that change are listed.',
+    tour:[{t:'record-opp', h:'A diff, not a form', b:'Old value struck through, new value highlighted, source next to it. Fields that don’t change are not listed.'},
+      {t:'impact', h:'Forecast impact', b:'The Stage change carries its forecast impact all the way to Send.'},
+      {t:'contacts', h:'Safe defaults', b:'Ruth starts off because only her first name was said and Salesforce needs a surname. Priya’s role starts on.'},
+      {t:'hactions', h:'Transcript tucked away', b:'Evidence matters most while deciding. Here the transcript is collapsed so the changes get the full width. Any source chip opens it again.'},
+      {t:'sendbar', h:'One send', b:'A single commit with a summary of what goes where.'}],
+    decisions:[R('Jakob’s law','A diff should look like diffs people know: strike-through old, highlighted new, arrow between.'),
+      R('Default effect','Defaults stick (Samuelson & Zeckhauser, 1988). Risky creates start off; routine ones start on.'),
+      R('Batching','One send, one receipt. Fewer, larger commitments are less tiring than confirming each field.'),
+      R('Signal over noise','“No change” rows, API names and the call-log card were cut. They answered questions nobody asks at this point.')],
+    build:{states:['Ready','Blocked: missing surname','Sending','Rejected','Sent'],
+      rules:['Order: Opportunity → Contacts → Tasks','New Contact needs <code>LastName</code>','<code>Primary_Competitor__c</code> required at Evaluation (org rule)','Transcript collapsed by default on Send and Done'],
+      events:['<code>send_clicked {changes}</code>','<code>send_result {status, rule?}</code>'],
+      accept:['The count matches the rows that will change','A disabled Send always says why']}},
+  'send-blocked': {name:'Send · Missing surname', line:'Validation: a new contact needs a surname before it can be sent.',
+    intro:'Salesforce can’t create a contact without a surname. The app checks this before sending.',
+    tour:[{t:'ruth-input', h:'Message next to the field', b:'The requirement sits next to the empty field, not in a banner.'},
+      {t:'sendbar', h:'Send explains itself', b:'The bar says what to do instead of showing a disabled button with no reason.'}],
+    decisions:[R('Error prevention','Nielsen’s heuristic 5. Catch it before the CRM does.'),
+      R('Proximity','The fix sits next to the cause.'),
+      R('Two ways out','Add the surname or turn the contact off. Both are one action.')],
+    build:{states:['Blocked','Unblocked on typing'], rules:['Send disabled while any required field is empty'], events:['<code>send_blocked {reason}</code>'], accept:['Typing a surname re-enables Send right away']}},
+  'send-sending': {name:'Sending to Salesforce', line:'Sending: each record is written in order and confirmed.',
+    intro:'Records go one at a time: opportunity, contacts, tasks. Each is confirmed before the next starts. When all are written, the card clears to a single tick.',
+    tour:[{t:'srecords', h:'Records in order', b:'The record being written is highlighted; written records show a tick and their count.'},
+      {t:'scloud', h:'Salesforce', b:'Changes travel to Salesforce. On a rejection the change bounces back and the record turns red.'},
+      {t:'fxfoot', h:'Ends on one tick', b:'When everything is written, the card resolves to a tick and “Sent to Salesforce”, then closes on its own.'}],
+    decisions:[R('Doherty threshold','Responses under about 400ms keep people engaged (Doherty & Thadani, 1982). Each record reports as soon as it lands.'),
+      R('Visibility of system status','Nielsen’s heuristic 1. The count shows how much has been written.'),
+      R('Motion with meaning','Movement shows direction: changes travel from records to Salesforce, and a rejection travels back. Only transform and opacity animate.')],
+    build:{states:['Writing a record','Record written','Record rejected','All written'], rules:['Records are sent one after another','A rejected record stops the send; nothing after it is sent'],
+      events:['<code>record_sent {type, ms}</code>'], accept:['The counter matches the number of changes written','Rejection leaves the opportunity unchanged']}},
+  'send-error': {name:'Send · Rejected', line:'Rejected by a Salesforce validation rule, with two ways to fix it.',
+    intro:'Orgs have validation rules. When one fires, the error names it, nothing is half-written, and the app offers the fixes it can make itself.',
+    tour:[{t:'errbox', h:'The rule, by name', b:'The admin’s rule name, in plain words, with what did and didn’t change.'},
+      {t:'fixes', h:'Two fixes', b:'Fill in the competitor from the call, or keep the stage and send the rest.'},
+      {t:'record-opp', h:'Nothing half-written', b:'The opportunity is updated all at once or not at all.'}],
+    decisions:[R('Recover from errors','Nielsen’s heuristic 9: plain language, precise cause, a constructive fix.'),
+      R('Fix from evidence','The competitor was mentioned at 09:30, so the app offers to fill it in with the source attached.'),
+      R('Atomicity','A record never ends up half-updated.')],
+    build:{states:['Rejected','Retrying'], rules:['Map <code>FIELD_CUSTOM_VALIDATION_EXCEPTION</code> to rule name + field','Retry resends only records that failed'],
+      events:['<code>send_rejected {rule}</code>','<code>fix_applied {fix}</code>'], accept:['Error names the rule as the admin wrote it','Both fixes resend without leaving the page']}},
+  'done': {name:'Done · Receipt', line:'Done: a receipt of every change sent, each with its own Undo for 24 hours.',
+    intro:'The review ends with a list of exactly what changed, each line reversible, and the follow-ups ready.',
+    tour:[{t:'receipt', h:'Outcome first', b:'The headline states the result: Salesforce matches the call.'},
+      {t:'undo', h:'Undo per line', b:'Each change can be undone on its own until this time tomorrow.'},
+      {t:'nexts', h:'Follow-ups', b:'The recap email and notes are drafted. They are offered, not sent.'}],
+    decisions:[R('Peak-end rule','People judge an experience mostly by its peak and its end (Kahneman). The end here is calm and specific.'),
+      R('Undo over confirm','Confirmation dialogs get clicked through by habit (Raskin, The Humane Interface). A real undo is safer.'),
+      R('Next best action','Follow-ups are presented as ready, not as more work.'),
+      R('An outcome, not a step','Done isn’t in the stepper. The three steps turn green and the receipt takes their place.')],
+    build:{states:['Sent','Line undone','Undo expired'], rules:['Undo window 24h; reverts to the pre-send value unless changed since'],
+      events:['<code>undo_clicked {field}</code>','<code>followup_opened {type}</code>'], accept:['Undoing one line leaves the others alone']}},
+  'notes': {name:'Call notes', line:'Call notes with a source timestamp on every claim.',
+    intro:'Notes for the rep and their manager. Every sentence links back to the call.',
+    tour:[{t:'dsummary', h:'Sourced sentences', b:'Each timestamp chip opens the transcript at the exact words.'}, {t:'drisks', h:'Risks', b:'What to watch next, framed as questions for the next call.'}],
+    decisions:[R('Explainability','A summary you can check is a summary you can trust.'), R('Scannability','Three short sections with labels instead of a block of prose.')],
+    build:{states:['Ready'], rules:['Every factual sentence needs at least one source'], events:['<code>notes_opened</code>'], accept:['Chips open the evidence panel']}},
+  'email': {name:'Recap email', line:'Recap email drafted from the call. The rep edits and sends it.',
+    intro:'The email asks the buyer to settle the seat count, so the conflict gets resolved at the source.',
+    tour:[{t:'ebody', h:'Editable draft', b:'Plain, editable text. It asks the buyer to confirm 85 vs 120.'}, {t:'esend', h:'The rep sends it', b:'Never sent automatically. Copy it or open it in your mail client.'}],
+    decisions:[R('Autonomy','Messages to buyers carry the rep’s name, so the rep sends them.'), R('Closing the loop','Unresolved conflicts become questions for the buyer.')],
+    build:{states:['Draft','Copied'], rules:['Never auto-send external email'], events:['<code>recap_copied</code>','<code>recap_opened_in_client</code>'], accept:['Copy falls back to selecting the text when the clipboard is blocked']}},
+  'slack': {name:'Slack', line:'The same decisions answered from Slack. Sending stays in the app.',
+    intro:'Held fields can be answered in one tap from Slack. The final send stays in the app, where the full diff is visible.',
+    tour:[{t:'slack', h:'One tap per field', b:'Keep or Use, inside the message.'}, {t:'slnote', h:'Same state', b:'Choices sync both ways; the send happens in the app.'}],
+    decisions:[R('Meet users where they are','Reps live in Slack. Answering there removes a context switch.'), R('Separation of concerns','Small decisions in chat, the commit in the app.')],
+    build:{states:['Pending','Answered'], rules:['A Slack choice updates the same staged state as the app'], events:['<code>slack_pick {field}</code>'], accept:['A pick in Slack shows as decided in the app']}},
+  'sheet': {name:'Transcript · phone', line:'Phone: the transcript opens as a bottom sheet on the source phrase.',
+    intro:'Phones can’t fit two panes, so evidence shows inline in the card and the full transcript opens as a sheet.',
+    tour:[{t:'evidence', h:'A sheet, not a new page', b:'You keep your place in the card; the sheet slides over and back.'}],
+    decisions:[R('Fitts’s law','Bottom sheets sit where thumbs already are.'), R('Context','A sheet keeps the decision visible behind it.')],
+    build:{states:['Closed','Open on a phrase'], rules:['Below 1040px the panel becomes a sheet'], events:['<code>sheet_opened</code>'], accept:['Esc or the scrim closes it']}}
+};
+const CRAFT = [
+  ['Layout','A 1200px container with 48px side gutters (20px on phones). The evidence column is 340px with a 40px gap and is sized to the viewport, so the page rarely scrolls while deciding. Spacing in steps of 4 and 8.'],
+  ['Motion','Only transform and opacity animate. Entering uses ease-out; UI motion stays under 300ms; button presses scale to 0.97; nothing starts from scale(0). The two loading states are the exception and can be skipped.'],
+  ['When to animate','Only on change you caused: a new card, a new step, a value written. Nothing moves on hover, and nothing advances on its own.'],
+  ['Reduced motion','With reduced motion on, movement is removed and fades remain.'],
+  ['Loading','Waits over a second get one status line with results and a progress bar, never a bare spinner. Each state stays on screen long enough to read.'],
+  ['Colour','One warm accent for actions, selection and evidence: burnt orange by default, a dark shade of the peach in the Airspeed logo. Copper, amber and rose are under All states. Status colours only for status; the warning tone is ochre so it never reads as the accent. The logo gradient is washed almost to white and used only as backgrounds.'],
+  ['Waveform','The recording is drawn as a speech envelope, with a short pause wherever a new speaker starts. The part already played takes a dark version of the Airspeed logo gradient. The moments behind the field in front of you are outlined, the same way the phrase is outlined in the transcript. Click anywhere to jump there and the transcript scrolls to that line. While it plays, the bars under the playhead move and the line being spoken is marked.'],
+  ['Micro-interactions','Each one confirms something you did: the stepper’s raised segment glides to the new step, progress bars fill, ticks draw in, counts roll to their new number, switches stretch as they flip, Copy turns into Copied and an undone change is struck through. All under 300ms.'],
+  ['Type','Geist for interface text, Newsreader for headings and field names, Geist Mono for timestamps and counts. Numbers are tabular.'],
+  ['Shape','Radii of 4, 6, 8 and 12px, with inner radii never larger than outer. Two-layer shadows with thin borders.']
+];
+function stateKey(){
+  if (FX) return FX.kind === 'load' ? 'loading' : 'send-sending';
+  if (S.sheet && narrow()) return 'sheet';
+  if (S.drawer) return S.drawer;
+  if (S.view === 'list') return S.send === 'done' ? 'list-done' : 'list';
+  if (S.step === 1) {
+    const h = HELD[Math.min(S.cur, HELD.length - 1)]; const d = S.held[h.id];
+    if (S.customOpen || (d && d.c === 'custom')) return 'decide-other';
+    return h.id === 'close' ? 'decide' : h.id === 'seats' ? 'decide-seats' : 'decide-stage';
+  }
+  if (S.step === 2) return 'check';
+  if (S.step === 3) { if (S.send === 'error') return 'send-error'; if (S.ruth.on && !S.ruth.last.trim()) return 'send-blocked'; return 'send'; }
+  return 'done';
+}
+const JUMPS = [['Inbox','list'],['Opening a call (animation)','loading'],['Decide · Close date','decide'],['Decide · Seats (conflict)','decide-seats'],['Decide · Stage (forecast)','decide-stage'],['Decide · Custom value','decide-other'],['Check · Inferred values','check'],['Send · Review','send'],['Send · Missing surname','send-blocked'],['Sending (animation)','send-sending'],['Send · Rejected','send-error'],['Done · Receipt','done'],['Call notes','notes'],['Recap email','email'],['Slack','slack'],['Inbox · all clear','list-done']];
+
+function dock(){
+  const k = stateKey(); const n = NOTES[k];
+  const dark = effTheme() === 'dark';
+  return `<div class="dock" data-tour="dock">
+    <div class="anno"><span class="anno-tag">${String(JUMPS.findIndex(j => j[1] === k) + 1).padStart(2,'0')}</span><span class="anno-line${ani('anno:'+k,'swap')}" title="${esc(n.line)}">${esc(n.line)}</span></div>
+    <button class="dbtn more" data-act="notes">${I.book}<span>Read more</span></button>
+    <span class="vsep" aria-hidden="true"></span>
+    <button class="dbtn reset" data-act="reset" title="Start the prototype again from the inbox">${I.reset}<span>Reset<span class="lbl"> prototype</span></span></button>
+    <button class="dbtn" data-act="proto" aria-expanded="${S.proto}">${I.sliders}<span class="lbl">All states</span></button>
+    <button class="theme${flipped('theme', dark)? ' flip':''}" data-act="theme" aria-label="Switch to ${dark?'light':'dark'} mode">${dark ? I.sun : I.moon}</button>
+    ${S.proto ? `<div class="pmenu" role="menu">
+      <small>Jump to a state</small>
+      ${JUMPS.map(([l,key],i) => `<button data-act="jumpto" data-v="${key}" class="${key===k?'cur':''}"><span class="code">${String(i+1).padStart(2,'0')}</span>${l}</button>`).join('')}
+      <hr><small>Behaviour</small>
+      <label><input type="checkbox" data-act="sim-err" ${simError?'checked':''}> Salesforce rejects the Stage change</label>
+      <button data-act="fill">Decide and check everything</button>
+      <hr><small>Accent colour</small>
+      <div class="swatches">${ACCENTS.map(([key, l, c]) => `<button data-act="accent" data-v="${key}" class="${curAccent()===key?'cur':''}" aria-pressed="${curAccent()===key}"><i class="swc${curAccent()===key ? ani('swc:'+key,'pop') : ''}" style="background:${c}"></i>${l}</button>`).join('')}</div></div>` : ''}
+  </div>`;
+}
+
+function notesHtml(){
+  if (!S.notes) return '';
+  const k = S.notes; const n = NOTES[k]; const b = n.build;
+  const box = (h, items, cls) => `<div class="box ${cls||''}"><h4>${h}</h4><ul>${items.map(x => `<li><span>${x}</span></li>`).join('')}</ul></div>`;
+  return `<div class="nscrim" data-act="close-notes"><div class="notes" role="dialog" aria-modal="true" aria-label="Design notes: ${esc(n.name)}" data-stop="1">
+    <button class="n-close" data-act="close-notes" aria-label="Close notes">${I.x}</button>
+    <div class="n-hero"><span class="eyebrow">Design notes · ${String(JUMPS.findIndex(j => j[1] === k) + 1).padStart(2,'0')} of ${JUMPS.length}</span><h2>${esc(n.name)}</h2><p class="n-line">${esc(n.line)}</p><p>${esc(n.intro)}</p>
+      <div class="n-cta"><button class="btn pri lg" data-act="tour">Guided tour · ${n.tour.length} ${n.tour.length===1?'stop':'stops'}${I.arrow}</button><span class="muted" style="font-size:12.5px">Highlights each part of this screen</span></div></div>
+    <div class="n-body">
+      <section class="n-sec"><h3>Design decisions <small>and the principles behind them</small></h3><div class="decs stagger">${n.decisions.map(d => `<div class="dec"><span class="p">${esc(d.p)}</span><p>${esc(d.t)}</p></div>`).join('')}</div></section>
+      <section class="n-sec"><h3>For engineering <small>the spec for this state</small></h3><div class="spec">
+        ${box('States', b.states)}${box('Rules and data', b.rules)}${box('Events', b.events)}${box('Acceptance criteria', b.accept, 'acc')}</div></section>
+      <details class="craft"><summary>${I.chev}Craft rules used on every screen</summary><ul>${CRAFT.map(([h, t]) => `<li><b>${h}.</b> ${t}</li>`).join('')}<li><b>Sources.</b> Vercel Web Interface Guidelines; Emil Kowalski, “Great animations” and his animation review standards.</li></ul></details>
+      <div class="thesis"><span class="q" aria-hidden="true">“</span><p><b>This prototype is the PRD.</b> Every state you can reach has notes like these: the intent, the reasoning and the spec, attached to the screen itself. Engineers build from behaviour they can click instead of paragraphs they have to imagine, and when the design changes, the spec changes with it. “All states” in the bar below jumps to any of the ${JUMPS.length}.</p></div>
+    </div></div></div>`;
+}
+
+function overlay(){
+  let h = '';
+  if (S.toast) h += `<div class="toast${ani('toast'+S.toast.n,'in')}" role="status">${S.toast.msg}${S.toast.undo ? ` <button data-act="${S.toast.undo.act}" data-id="${S.toast.undo.id||''}">Undo</button>`:''}</div>`;
+  h += drawerHtml();
+  if (S.sheet) h += `<div class="scrim" style="z-index:44" data-act="sheet-close"></div>`;
+  h += notesHtml();
+  return h;
+}
+
+/* ---------- accent ---------- */
+const ACCENTS = [['burnt','Burnt orange','#b4441c'], ['copper','Copper','#9c4a22'], ['amber','Amber','#a35c00'], ['rose','Rose','#a3365a']];
+try { const a = localStorage.getItem('callreview-accent'); if (a !== 'burnt' && ACCENTS.some(x => x[0] === a)) document.documentElement.dataset.accent = a; } catch (e) {}
+const curAccent = () => document.documentElement.dataset.accent || 'burnt';
+function setAccent(a){ if (a === 'burnt') delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = a; try { localStorage.setItem('callreview-accent', a); } catch (e) {} }
+
+/* ---------- theme ---------- */
+function effTheme(){ const t = document.documentElement.dataset.theme; if (t) return t; return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+try { const saved = localStorage.getItem('callreview-theme'); if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved; } catch (e) {}
+function setTheme(next, x, y){
+  reveal(() => { document.documentElement.dataset.theme = next; try { localStorage.setItem('callreview-theme', next); } catch (e) {} render(); }, x, y);
+}
+function reveal(apply, x, y){
+  if (!document.startViewTransition || reduced()) { apply(); return; }
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  try {
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`]}, {duration:500, easing:'cubic-bezier(.23,1,.32,1)', pseudoElement:'::view-transition-new(root)'})).catch(() => {});
+  } catch (e) { apply(); }
+}
+
+/* ---------- guided tour ---------- */
+const tourEl = document.getElementById('tour');
+function tourSel(t){ return t === 'mark' ? 'mark.ev.on' : `[data-tour="${t}"]`; }
+function visibleEl(sel){ const els = [...document.querySelectorAll(sel)]; return els.find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }); }
+function startTour(){
+  const key = S.notes; const n = NOTES[key];
+  S.notes = null; render();
+  if (FX) { FX.hold = true; const f = fx.querySelector('.tc-foot'); if (f) f.outerHTML = fxFoot(true); }
+  const steps = n.tour.filter(s => visibleEl(tourSel(s.t)));
+  if (!steps.length) return;
+  tour = {steps, i:0, key};
+  tourEl.className = 'on';
+  tourEl.innerHTML = `<div class="spot" id="spot"></div><div class="callout" id="callout" role="dialog" aria-label="Guided tour"></div>`;
+  tourStep();
+}
+function tourStep(){
+  const st = tour.steps[tour.i];
+  const c = document.getElementById('callout');
+  c.innerHTML = `<div class="body"><div class="k"><span class="p">${tour.i+1} / ${tour.steps.length}</span><button class="xbtn" data-tact="end" aria-label="End tour">${I.x}</button></div>
+    <h4>${esc(st.h)}</h4><p>${esc(st.b)}</p></div>
+    <div class="row"><span class="dots">${tour.steps.map((_, i) => `<i class="${i===tour.i?'on':''}"></i>`).join('')}</span>
+    <span style="display:flex;gap:6px">${tour.i ? `<button class="btn sm" data-tact="prev">Back</button>` : ''}<button class="btn sm pri" data-tact="next">${tour.i === tour.steps.length - 1 ? 'Done' : 'Next'}</button></span></div>`;
+  const el = visibleEl(tourSel(st.t));
+  if (el) {
+    const sc = el.closest('.escroll');
+    if (sc) { const er = sc.getBoundingClientRect(), mr = el.getBoundingClientRect(); sc.scrollTo({top: sc.scrollTop + mr.top - er.top - 80, behavior: reduced() ? 'auto' : 'smooth'}); }
+    const r = el.getBoundingClientRect();
+    const fixedish = el.closest('.dock,.actionbar,.sendbar,.drawer,.veil');
+    if (!fixedish && (r.top < 70 || r.bottom > innerHeight - 170)) el.scrollIntoView({block: r.height > innerHeight * .5 ? 'start' : 'center', behavior: reduced() ? 'auto' : 'smooth'});
+  }
+  placeTour(); setTimeout(placeTour, 300); setTimeout(placeTour, 650);
+  c.querySelector('[data-tact="next"]').focus({preventScroll:true});
+}
+function placeTour(){
+  if (!tour) return;
+  const spot = document.getElementById('spot'), c = document.getElementById('callout');
+  if (!spot || !c) return;
+  const el = visibleEl(tourSel(tour.steps[tour.i].t));
+  if (!el) { spot.style.opacity = 0; return; }
+  spot.style.opacity = 1;
+  const r = el.getBoundingClientRect(); const pad = 6;
+  const top = Math.max(6, r.top - pad), left = Math.max(6, r.left - pad);
+  const bottom = Math.min(innerHeight - 6, r.bottom + pad), right = Math.min(innerWidth - 6, r.right + pad);
+  Object.assign(spot.style, {top: top+'px', left: left+'px', width: Math.max(0, right-left)+'px', height: Math.max(0, bottom-top)+'px'});
+  const cw = c.offsetWidth, ch = c.offsetHeight, gap = 12, vw = innerWidth, vh = innerHeight;
+  let ct, cl;
+  if (bottom + gap + ch < vh - 8) { ct = bottom + gap; cl = left; }
+  else if (top - gap - ch > 8) { ct = top - gap - ch; cl = left; }
+  else if (right + gap + cw < vw - 8) { cl = right + gap; ct = Math.min(Math.max(8, top), vh - ch - 8); }
+  else if (left - gap - cw > 8) { cl = left - gap - cw; ct = Math.min(Math.max(8, top), vh - ch - 8); }
+  else { ct = vh - ch - 12; cl = (vw - cw) / 2; }
+  cl = Math.min(Math.max(12, cl), vw - cw - 12);
+  c.style.top = ct + 'px'; c.style.left = cl + 'px';
+}
+function endTour(){ tour = null; tourEl.className = ''; tourEl.innerHTML = ''; }
+let raf;
+const reTour = () => { if (!tour) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(placeTour); };
+addEventListener('scroll', reTour, true); addEventListener('resize', reTour);
+tourEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-tact]'); if (!b) return;
+  const a = b.dataset.tact;
+  if (a === 'end') endTour();
+  else if (a === 'next') { if (tour.i < tour.steps.length - 1) { tour.i++; tourStep(); } else endTour(); }
+  else if (a === 'prev') { tour.i = Math.max(0, tour.i - 1); tourStep(); }
+});
+
+/* ---------- render ---------- */
+function sizeEv(){
+  const p = document.querySelector('.grid > .evidence'); if (!p) return;
+  if (narrow()) { p.style.height = ''; return; }
+  const top = p.parentElement.getBoundingClientRect().top + scrollY;
+  const ds = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-space')) || 72;
+  p.style.height = Math.max(380, innerHeight - top - ds - 16) + 'px';
+}
+addEventListener('resize', () => { sizeEv(); indMem = null; placeInd(); });
+const app = document.getElementById('app');
+const ov = document.getElementById('overlay');
+const dw = document.getElementById('dockwrap');
+function render(){
+  curKeys = new Set();
+  const es = document.getElementById('escroll'); const top = es ? es.scrollTop : 0;
+  const ns = document.querySelector('.notes'); const ntop = ns ? ns.scrollTop : 0;
+  const ae = document.activeElement; const fid = ae && ae.id;
+  const open = [...document.querySelectorAll('details[open]')].map(d => d.querySelector('summary b')?.textContent || d.className);
+  app.innerHTML = S.view === 'list' ? listView() : reviewView();
+  ov.innerHTML = overlay();
+  dw.innerHTML = dock();
+  prevKeys = curKeys;
+  sizeEv(); placeInd();
+  document.querySelectorAll('details').forEach(d => { if (open.includes(d.querySelector('summary b')?.textContent || d.className)) d.open = true; });
+  const ns2 = document.querySelector('.notes'); if (ns2 && ntop) ns2.scrollTop = ntop;
+  const es2 = document.getElementById('escroll');
+  if (es2) {
+    es2.style.scrollBehavior = 'auto'; es2.scrollTop = top; es2.style.scrollBehavior = '';
+    if (S.scroll) { S.scroll = false; const m = es2.querySelector('mark.ev.on'); if (m) { const mr = m.getBoundingClientRect(), er = es2.getBoundingClientRect(); if (mr.top < er.top + 40 || mr.bottom > er.bottom - 40) es2.scrollTo({top: es2.scrollTop + mr.top - er.top - 110, behavior: reduced() ? 'auto' : 'smooth'}); } }
+  }
+  if (fid) { const el = document.getElementById(fid); if (el && el.focus) { el.focus({preventScroll:true}); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
+  if (tour) { if (tour.key !== stateKey()) endTour(); else placeTour(); }
+}
+
+/* ---------- actions ---------- */
+function pick(id, side){ S.held[id] = {c: side}; S.customOpen = false; setFocus(id, side); render(); }
+function advance(){
+  const nextOpen = HELD.findIndex((x, j) => j > S.cur && !S.held[x.id]);
+  const anyOpen = HELD.findIndex(x => !S.held[x.id]);
+  if (nextOpen >= 0) S.cur = nextOpen; else if (anyOpen >= 0 && anyOpen !== S.cur) S.cur = anyOpen; else S.cur = HELD.length;
+  S.customOpen = false;
+  if (S.cur < HELD.length) setFocus(HELD[S.cur].id, 'call'); else S.focus = null;
+}
+function goStep(n){
+  S.dir = n < S.step ? -1 : 1;
+  S.step = n; S.max = Math.max(S.max || 1, n); S.editing = null; S.customOpen = false; S.tx = null;
+  if (n === 1) { if (S.cur >= HELD.length) { const j = HELD.findIndex(x => !S.held[x.id]); S.cur = j >= 0 ? j : HELD.length - 1; } setFocus(HELD[S.cur].id, 'call'); }
+  else if (n === 2) { const r = INFERRED.find(x => !S.checked[x.id]) || INFERRED[0]; setFocus(r.id); }
+  else S.focus = null;
+  if (window.scrollY > 160) window.scrollTo(0, 0);
+}
+function buildReceipt(){
+  const r = [];
+  oppRows().filter(x => x.kind === 'send').forEach(x => r.push({id:x.h.id, what:x.h.field, detail:`${x.h.crm.v} → ${heldVal(x.h)}`}));
+  if (S.fixComp) r.push({id:'pc', what:'Primary competitor', detail:'Empty → Routewise'});
+  if (S.budget) r.push({id:'budget', what:'Budget', detail:'Empty → '+NOTWRITTEN.v});
+  INFERRED.forEach(x => { if (S.checked[x.id] === 'edited') r.push({id:x.id, what:x.field, detail:'→ '+valOf(x)}); if (S.checked[x.id] === 'removed') r.push({id:x.id, what:x.field, detail:'Cleared'}); });
+  if (S.ruth.on) r.push({id:'ruth', what:'New contact', detail:`Ruth ${S.ruth.last.trim()}, Economic buyer`});
+  if (S.priya) r.push({id:'priya', what:'Contact role', detail:'Priya Nair, Technical evaluator'});
+  TASKS.forEach(t => { if (S.tasks[t.id]) r.push({id:t.id, what:'Task', detail:`${t.title}, ${t.due}`}); });
+  return r;
+}
+function finishSend(){ S.prog = {opp:'done', con:'done', task:'done'}; S.send = 'done'; S.sentAt = '10:44'; S.receipt = buildReceipt(); S.step = 4; S.focus = null; }
+let playT, copyT, indMem = null;
+function setPlaying(on, quiet){
+  S.playing = on; clearInterval(playT);
+  if (on) { if (S.pos >= DURATION) S.pos = 0; playT = setInterval(() => { S.pos = Math.min(DURATION, S.pos + 4); if (S.pos >= DURATION) { setPlaying(false); return; } tickPlayer(); }, 250); }
+  if (!quiet) syncPlay();
+}
+/* playback updates the player in place, so the waveform moves smoothly and nothing else re-renders */
+function syncPlay(){
+  const b = document.querySelector('.play');
+  if (b) { b.innerHTML = S.playing ? I.pause : I.play; b.setAttribute('aria-label', (S.playing ? 'Pause' : 'Play') + ' recording'); b.classList.toggle('on', S.playing); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap'); }
+  document.querySelector('.evidence')?.classList.toggle('playing', S.playing);
+  document.querySelector('.wave')?.classList.toggle('playing', S.playing);
+  tickPlayer(true);
+}
+function tickPlayer(seek){
+  const w = document.querySelector('.wave'); if (!w) return;
+  w.classList.toggle('seek', !!seek);
+  w.classList.toggle('idle', !S.playing && !S.pos);
+  w.style.setProperty('--p', (S.pos / DURATION).toFixed(4));
+  w.setAttribute('aria-valuenow', S.pos); w.setAttribute('aria-valuetext', mm(S.pos));
+  const pt = document.querySelector('.ptime'); if (pt) pt.textContent = mm(S.pos);
+  const hi = S.playing ? Math.min(WAVE_N - 1, Math.floor(S.pos / DURATION * WAVE_N)) : -1;
+  if (+w.dataset.hi !== hi) {
+    w.dataset.hi = hi;
+    w.querySelectorAll('i.hit,i.hit2').forEach(x => x.classList.remove('hit', 'hit2'));
+    if (hi >= 0) w.querySelectorAll(`i[data-i="${hi}"]`).forEach(x => x.classList.add('hit'));
+    if (hi >= 0) w.querySelectorAll(`i[data-i="${hi - 1}"],i[data-i="${hi + 1}"]`).forEach(x => x.classList.add('hit2'));
+  }
+  const now = S.playing ? 'turn-' + atTurn(S.pos).id : '';
+  document.querySelectorAll('.turn.now').forEach(x => { if (x.id !== now) x.classList.remove('now'); });
+  if (now) document.getElementById(now)?.classList.add('now');
+}
+/* a click on the waveform scrolls the transcript to the line spoken there */
+function jumpTranscript(){
+  const t = atTurn(S.pos); const es = document.getElementById('escroll'); const el = t && document.getElementById('turn-' + t.id);
+  if (!es || !el) return;
+  const er = es.getBoundingClientRect(), r = el.getBoundingClientRect();
+  es.scrollTo({top: es.scrollTop + r.top - er.top - 12, behavior: reduced() ? 'auto' : 'smooth'});
+  el.classList.remove('land'); void el.offsetWidth; el.classList.add('land');
+}
+/* the stepper's raised segment glides to the new step */
+function placeInd(){
+  const st = document.querySelector('.stepper'); const ind = st && st.querySelector('.ind');
+  if (!ind) { indMem = null; return; }
+  const on = st.querySelector('.step.on');
+  if (!on) { if (indMem) { ind.style.transform = `translateX(${indMem.x}px)`; ind.style.width = indMem.w + 'px'; } ind.style.opacity = '0'; return; }
+  const sr = st.getBoundingClientRect(), r = on.getBoundingClientRect();
+  const x = Math.round(r.left - sr.left), w = Math.round(r.width);
+  if (indMem && (indMem.x !== x || indMem.w !== w) && !reduced()) {
+    ind.style.transition = 'none'; ind.style.transform = `translateX(${indMem.x}px)`; ind.style.width = indMem.w + 'px'; ind.style.opacity = '1';
+    ind.getBoundingClientRect(); ind.style.transition = '';
+  } else if (!indMem) { ind.style.transition = 'none'; requestAnimationFrame(() => { ind.style.transition = ''; }); }
+  ind.style.transform = `translateX(${x}px)`; ind.style.width = w + 'px'; ind.style.opacity = '1';
+  indMem = {x, w};
+}
+function fillAll(){ S.held = {close:{c:'call'}, seats:{c:'crm'}, stage:{c:'call'}}; S.checked = {eb:'ok', process:'ok'}; S.cur = HELD.length - 1; S.max = 3; }
+function jumpTo(key){
+  clearInterval(playT); clearFx(); endTour();
+  const keepSim = simError; S = fresh(); simError = keepSim;
+  const review = () => { S.view = 'review'; };
+  switch (key) {
+    case 'list': break;
+    case 'loading': render(); startLoad(true); return;
+    case 'list-done': fillAll(); S.fixComp = true; finishSend(); break;
+    case 'decide': review(); setFocus('close','call'); break;
+    case 'decide-seats': review(); S.held.close = {c:'call'}; S.cur = 1; setFocus('seats','call'); break;
+    case 'decide-stage': review(); S.held.close = {c:'call'}; S.held.seats = {c:'crm'}; S.cur = 2; setFocus('stage','call'); break;
+    case 'decide-other': review(); S.customOpen = true; setFocus('close','call'); break;
+    case 'check': review(); fillAll(); S.checked = {}; S.step = 2; setFocus('eb'); break;
+    case 'send': review(); fillAll(); S.step = 3; break;
+    case 'send-blocked': review(); fillAll(); S.step = 3; S.ruth.on = true; break;
+    case 'send-sending': review(); fillAll(); S.step = 3; render(); window.scrollTo(0, 0); startSend(true, true); return;
+    case 'send-error': review(); fillAll(); S.step = 3; S.send = 'error'; S.prog = {opp:'error'}; break;
+    case 'done': review(); fillAll(); S.fixComp = true; finishSend(); break;
+    case 'notes': review(); fillAll(); S.fixComp = true; finishSend(); S.drawer = 'notes'; break;
+    case 'email': review(); fillAll(); S.fixComp = true; finishSend(); S.drawer = 'email'; break;
+    case 'slack': review(); setFocus('close','call'); S.drawer = 'slack'; break;
+  }
+  render(); window.scrollTo(0, 0);
+  if (key === 'decide-other') setTimeout(() => document.getElementById('custom')?.focus({preventScroll:true}), 0);
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) { if (S.proto && !e.target.closest('.pmenu')) { S.proto = false; render(); } return; }
+  if (el.dataset.stop && e.target.closest('[data-act]') === el) return;
+  const a = el.dataset.act, id = el.dataset.id, v = el.dataset.v;
+  if (a === 'focus' && e.target.closest('button,input,a,label')) return;
+  if (S.proto && !['proto','jumpto','sim-err','fill','theme','accent'].includes(a) && !e.target.closest('.pmenu')) S.proto = false;
+  switch (a) {
+    case 'open': if (S.send === 'done') { S.view = 'review'; render(); window.scrollTo(0,0); } else startLoad(false); break;
+    case 'fx-skip': if (!FX) break; if (FX.kind === 'load') { clearFx(); endLoad(); } else { const k = FX.kind; const fo = FX.forceOk; clearFx(); if (S.send === 'sending') { const stageMove = heldChanged(HELD[2]) && !S.keepStage; if (!fo && simError && stageMove && !S.fixComp) { S.send = 'error'; S.prog = {opp:'error'}; } else finishSend(); } render(); if (k === 'send' && S.send === 'error') document.querySelector('.errbox')?.scrollIntoView({block:'center'}); else window.scrollTo(0, 0); } break;
+    case 'fx-replay': if (!FX) break; if (FX.kind === 'load') { S.view = 'list'; startLoad(FX.hold); } else { const st = S.send; S.send = 'idle'; S.step = 3; S.prog = {}; if (st === 'done') { S.receipt = []; } startSend(FX.hold, FX.forceOk); } break;
+    case 'list': S.view = 'list'; S.drawer = null; setPlaying(false); render(); window.scrollTo(0,0); break;
+    case 'go': goStep(+v); render(); break;
+    case 'pick': pick(id, v); break;
+    case 'next': S.dir = 1; if (!S.held[HELD[S.cur].id]) { const j = HELD.findIndex((x, k) => k > S.cur && !S.held[x.id]); S.cur = j >= 0 ? j : HELD.length; if (S.cur < HELD.length) setFocus(HELD[S.cur].id,'call'); else S.focus = null; } else advance(); if (S.cur >= HELD.length) goStep(2); render(); break;
+    case 'prev': S.dir = -1; S.cur = Math.max(0, S.cur - 1); S.customOpen = false; setFocus(HELD[S.cur].id, 'call'); render(); break;
+    case 'jump': S.dir = -1; S.step = 1; S.cur = +v; S.customOpen = false; setFocus(HELD[S.cur].id, 'call'); render(); break;
+    case 'open-custom': { const dd = S.held[HELD[S.cur].id]; S.customVal = dd && dd.c === 'custom' ? dd.v : ''; } S.customOpen = true; render(); setTimeout(() => document.getElementById('custom')?.focus(), 0); break;
+    case 'cancel-custom': S.customOpen = false; render(); break;
+    case 'save-custom': { const h = HELD[S.cur]; const val = (document.getElementById('custom')?.value || '').trim(); if (!val) { document.getElementById('custom')?.focus(); break; } S.held[h.id] = {c:'custom', v:val}; S.customOpen = false; render(); break; }
+    case 'ev': e.stopPropagation(); setFocus('span:'+el.dataset.span, 'call', {sheet: narrow()}); if (!narrow()) S.tx = true; render(); break;
+    case 'tx': if (narrow()) { S.sheet = true; S.scroll = true; } else S.tx = !txOpen(); render(); break;
+    case 'accent': { if (v === curAccent()) break; const r = el.getBoundingClientRect(); reveal(() => { setAccent(v); render(); }, r.left + 16, r.top + r.height / 2); break; }
+    case 'clear-focus': S.focus = null; render(); break;
+    case 'evtab': S.evTab = v; render(); break;
+    case 'seek': S.pos = tById(el.dataset.t).s; setPlaying(true); break;
+    case 'play': setPlaying(!S.playing); break;
+    case 'scrub': {
+      const r = el.getBoundingClientRect(); if (!r.width) break;
+      const x = Math.max(0, Math.min(r.width, e.clientX - r.left));
+      let pos = Math.round(x / r.width * DURATION);
+      for (const pn of el.querySelectorAll('.wv-ev')) { const ts = tById(pn.dataset.t).s; if (Math.abs(ts / DURATION * r.width - x) < 10) { pos = ts; break; } }
+      S.pos = pos; tickPlayer(true); if (S.evTab !== 'docs') jumpTranscript(); break;
+    }
+    case 'open-sheet': S.sheet = true; S.scroll = true; render(); break;
+    case 'sheet-close': S.sheet = false; render(); break;
+    case 'focus': setFocus(id, el.dataset.side || 'call'); render(); break;
+    case 'ok': S.checked[id] = 'ok'; { const n = INFERRED.find(x => !S.checked[x.id]); if (n) setFocus(n.id); else S.focus = null; } render(); break;
+    case 'remove': S.checked[id] = 'removed'; toast(`${ALLITEMS[id].field} will be cleared when you send.`, {act:'uncheck', id}); render(); break;
+    case 'uncheck': delete S.checked[id]; delete S.edits[id]; S.toast = null; setFocus(id); render(); break;
+    case 'edit': S.editing = id; setFocus(id); render(); setTimeout(() => { const i = document.getElementById('edit-'+id); if (i) { i.focus(); i.select(); } }, 0); break;
+    case 'cancel-edit': S.editing = null; render(); break;
+    case 'save-edit': { const i = document.getElementById('edit-'+id); const val = i && i.value.trim(); const r = ALLITEMS[id]; if (val && val !== r.v) { S.edits[id] = val; S.checked[id] = 'edited'; } S.editing = null; const n = INFERRED.find(x => !S.checked[x.id]); if (n) setFocus(n.id); render(); break; }
+    case 'undo-auto': S.undone[id] = true; toast(`Undone. ${ALLITEMS[id].field} is back to how it was.`, {act:'redo', id}); render(); break;
+    case 'redo': S.undone[id] = false; S.toast = null; render(); break;
+    case 'budget': S.budget = true; toast('Budget will be added when you send.', {act:'unbudget'}); render(); break;
+    case 'unbudget': S.budget = false; S.toast = null; render(); break;
+    case 'ruth-toggle': S.ruth.on = !S.ruth.on; setFocus('ruth'); render(); if (S.ruth.on) setTimeout(() => document.getElementById('ruth-last')?.focus({preventScroll:true}), 0); break;
+    case 'priya-toggle': S.priya = !S.priya; render(); break;
+    case 'task-toggle': S.tasks[id] = !S.tasks[id]; render(); break;
+    case 'codes': e.preventDefault(); S.codes = !S.codes; render(); break;
+    case 'send': startSend(false); break;
+    case 'fix-comp': S.fixComp = true; startSend(false); break;
+    case 'keep-stage': S.keepStage = true; startSend(false); break;
+    case 'r-undo': S.rundone[id] = true; toast('Undone in Salesforce.', {act:'r-redo', id}); render(); break;
+    case 'r-redo': S.rundone[id] = false; S.toast = null; render(); break;
+    case 'drawer': S.drawer = v; S.proto = false; render(); break;
+    case 'close-drawer': if (e.target.closest('[data-stop]') && !e.target.closest('button[data-act="close-drawer"]')) break; S.drawer = null; render(); break;
+    case 'notes': S.notes = stateKey(); S.proto = false; if (FX) { FX.hold = true; const f = fx.querySelector('.tc-foot'); if (f) f.outerHTML = fxFoot(true); } render(); break;
+    case 'close-notes': if (e.target.closest('[data-stop]') && !e.target.closest('button[data-act="close-notes"]')) break; S.notes = null; render(); break;
+    case 'tour': startTour(); break;
+    case 'theme': { const r = el.getBoundingClientRect(); setTheme(effTheme() === 'dark' ? 'light' : 'dark', r.left + r.width/2, r.top + r.height/2); break; }
+    case 'copy': { const b = document.querySelector('.ebody'); const text = b ? b.innerText.trim() : ''; const fail = () => { toast('Couldn’t copy here. Select the text and copy it instead.'); render(); }; const ok = () => { el.classList.add('ok'); el.innerHTML = `<span class="cp-in">${I.tick}Copied</span>`; clearTimeout(copyT); copyT = setTimeout(() => { if (el.isConnected) { el.classList.remove('ok'); el.innerHTML = '<span class="cp-in">Copy</span>'; } }, 1600); }; try { navigator.clipboard.writeText(text).then(ok, fail); } catch (err) { fail(); } break; }
+    case 'stub': toast('Not built in this prototype.'); render(); break;
+    case 'proto': S.proto = !S.proto; render(); break;
+    case 'jumpto': jumpTo(v); break;
+    case 'fill': clearFx(); S.proto = false; S.view = 'review'; fillAll(); S.step = 3; S.focus = null; render(); window.scrollTo(0,0); break;
+    case 'reset': jumpTo('list'); toast('Prototype reset.'); render(); break;
+  }
+});
+document.addEventListener('change', e => { if (e.target.dataset.act === 'sim-err') simError = e.target.checked; });
+document.addEventListener('input', e => {
+  if (e.target.id === 'ruth-last') { S.ruth.last = e.target.value; render(); }
+  if (e.target.id === 'custom') { S.customVal = e.target.value; }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target; const typing = t.tagName === 'INPUT' || t.isContentEditable;
+  if (!tour && t.classList && t.classList.contains('wave') && ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+    e.preventDefault(); S.pos = e.key === 'Home' ? 0 : e.key === 'End' ? DURATION : Math.max(0, Math.min(DURATION, S.pos + (e.key === 'ArrowRight' ? 30 : -30))); tickPlayer(true); return;
+  }
+  if (tour) {
+    if (e.key === 'Escape') { e.preventDefault(); endTour(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); tourEl.querySelector('[data-tact="next"]')?.click(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); tourEl.querySelector('[data-tact="prev"]')?.click(); return; }
+  }
+  if (e.key === 'Escape') { if (S.notes) { S.notes = null; render(); return; } if (S.proto) { S.proto = false; render(); return; } if (FX) { fx.querySelector('[data-act="fx-skip"]')?.click(); return; } if (S.drawer) { S.drawer = null; render(); return; } if (S.sheet) { S.sheet = false; render(); return; } if (S.customOpen || S.editing) { S.customOpen = false; S.editing = null; render(); return; } }
+  if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('[role="button"][data-act]')) { e.preventDefault(); t.click(); return; }
+  if (typing) {
+    if (e.key === 'Enter' && t.id === 'custom') document.querySelector('[data-act="save-custom"]')?.click();
+    if (e.key === 'Enter' && t.id.startsWith('edit-')) document.querySelector(`[data-act="save-edit"][data-id="${t.id.slice(5)}"]`)?.click();
+    return;
+  }
+  if (S.view !== 'review' || S.step !== 1 || S.cur >= HELD.length || S.drawer || S.notes || FX) return;
+  const h = HELD[S.cur];
+  if (e.key === '1') { e.preventDefault(); pick(h.id, 'crm'); }
+  else if (e.key === '2') { e.preventDefault(); pick(h.id, 'call'); }
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => render());
+render();
+})();
+</script>
+
+</body>
+</html>
